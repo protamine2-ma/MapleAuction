@@ -4451,7 +4451,7 @@ const FILTERKEY = { '레테': [90, 20], '듀얼블레이드': [1, 1], '아크메
 // 특수장비(쿨뚝·시드링 칸 오른쪽): [[그림, 설명], ...] 나란히
 const SPECIAL = { '나이트로드': [['img/special-nightlord.png', '옥션에서 구매 후 아이템창에 놔두기'], ['img/special-nightlord-2.png', '메소 부족할 경우 화비 사용하기']] };
 // 시드링 직업별 예외(없으면 SEED_ALL)
-const SEED_JOB = { '히어로': [['리스트레인트 링', '4레벨', 'ring-restraint'], ['웨폰퍼프 S링', '4레벨', 'ring-weaponpuff-s']] };
+const SEED_JOB = {};
 const COOLSEED = Object.fromEntries(Object.entries(COOL_ORDER).map(([j, o]) => [j, { cool: o.split(' ').filter(Boolean).map(n => [n + '초', COOL_SUB[n] || '']), seed: SEED_JOB[j] || SEED_ALL }]));
 const KEYSET = { '레테': 'img/keyset-lethe.png', '나이트로드': 'img/keyset-nightlord.png?v=6', '히어로': 'img/keyset-hero.png?v=5' };
 const KEYSET_W = {};
@@ -4649,7 +4649,7 @@ class Component extends DCLogic {
   }
   tsSrc(s, num) {
     const pt = (num(s.price.trace) || 0) / 1000, wP = num(s.wP === '' ? 10 : s.wP) || 0, iP = num(s.iP === '' ? 50 : s.iP) || 0;
-    const mk = (k, pm, tn) => { tn = s.sun ? tn / 2 : tn; const cm = pm > 0 ? (num(s.price[k]) || 0) / (pm / 100) : Infinity, ct = tn * pt, pick = s.src?.[k] || 'auto'; return { pm, tn, cm, ct, use: pick === 'auto' ? (ct < cm ? 'trace' : 'market') : pick }; };
+    const mk = (k, pm, tn) => { const pick = s.src?.[k] || 'auto', arc = k === 'inno' && pick === 'arc'; if (arc) tn = 24000; tn = s.sun ? tn / 2 : tn; const cm = pm > 0 ? (num(s.price[k]) || 0) / (pm / 100) : Infinity, ct = tn * pt; return { pm, tn, cm, ct, arc, use: arc ? 'trace' : pick === 'auto' ? (ct < cm ? 'trace' : 'market') : pick }; };
     return { white: mk('white', wP, 20000), inno: mk('inno', iP, 12000) };
   }
   tsRate(pct, fever, bonus) { return Math.min(100, (fever ? { 100: 100, 70: 95, 30: 45, 15: 25 }[pct] : pct) + (bonus || 0)); }
@@ -4671,8 +4671,8 @@ class Component extends DCLogic {
     const r = this.state.tsRes, busy = this.state.tsBusy;
     const srcOf = this.tsSrc(s, num), mzS = x => { x = Math.round(x); return x >= 1e8 ? (Math.round(x / 1e6) / 100) + '억' : x >= 1e4 ? Math.round(x / 1e4).toLocaleString() + '만' : x.toLocaleString(); };
     const srcRow = (k, nm, tn) => { const o = srcOf[k], cur = s.src?.[k] || 'auto';
-      return { title: nm + ' 구하는 방법', opts: [['auto', '자동 (싼 쪽)'], ['market', '경매장 ' + o.pm + '%'], ['trace', '흔적 ' + o.tn.toLocaleString() + '개 (100%)']].map(([v, l]) => ({ label: l, ...on(v === cur), pick: () => this.tsSet({ src: { ...(s.src || {}), [k]: v } }) })),
-        note: '1번 복구 기준 · 경매장 ' + (isFinite(o.cm) ? mzS(o.cm) : '-') + ' / 흔적 ' + mzS(o.ct) + ' → ' + (o.use === 'trace' ? '흔적' : '경매장') + ' 사용' + (cur === 'auto' ? ' (자동)' : '') }; };
+      return { title: nm + ' 구하는 방법', opts: [['auto', '자동 (싼 쪽)'], ['market', '경매장 ' + o.pm + '%'], ['trace', '흔적 ' + (k === 'inno' ? (s.sun ? 6000 : 12000) : o.tn).toLocaleString() + '개 (100%)'], ...(k === 'inno' ? [['arc', '아크 이노센트 · 흔적 ' + (s.sun ? 12000 : 24000).toLocaleString() + '개']] : [])].map(([v, l]) => ({ label: l, ...on(v === cur), pick: () => this.tsSet({ src: { ...(s.src || {}), [k]: v } }) })),
+        note: o.arc ? '1번 복구 기준 · 아크 이노센트 주문서(흔적 ' + o.tn.toLocaleString() + '개, 100%, 스타포스 유지) = ' + mzS(o.ct) : '1번 복구 기준 · 경매장 ' + (isFinite(o.cm) ? mzS(o.cm) : '-') + ' / 흔적 ' + mzS(o.ct) + ' → ' + (o.use === 'trace' ? '흔적' : '경매장') + ' 사용' + (cur === 'auto' ? ' (자동)' : '') }; };
     return {
       types: [['무기', '무기·보조무기'], ['모자', '모자'], ['방어구', '방어구'], ['어깨', '어깨장식'], ['장갑', '장갑'], ['장신구', '장신구'], ['기계심장', '기계심장']].map(([t, l]) => ({ label: l, ...on(t === s.type), pick: () => this.tsSet({ type: t, slots: slotDef[t], pct: (t === '장신구' || t === '기계심장') && s.pct === 15 ? 30 : s.pct }) })),
       lv: s.lv, onLv: e => this.tsSet({ lv: e.target.value }), band: s.type === '기계심장' ? (lv >= 130 ? '130제 이상' : lv >= 100 ? '100~129제' : '30~99제') : lv <= 70 ? '0~70제' : bt === '무기' ? (lv <= 110 ? '80~110제' : '120제 이상') : bt === '장갑' ? '75제 이상' : lv <= 115 ? '75~115제' : '120제 이상',
@@ -4700,7 +4700,7 @@ class Component extends DCLogic {
     };
   }
   tsRun(c) {
-    const { s, tbl, pct, cnt, slots, num, four } = c, SRC = this.tsSrc(s, num), wT = SRC.white.use === 'trace', iT = SRC.inno.use === 'trace';
+    const { s, tbl, pct, cnt, slots, num, four } = c, SRC = this.tsSrc(s, num), wT = SRC.white.use === 'trace', iT = SRC.inno.use === 'trace', INT = SRC.inno.arc ? 24000 : 12000, INM = SRC.inno.arc ? '아크 이노센트' : '이노센트 주문서';
     const g = s.guard ? 0.04 : 0, p = c.rate / 100, hp = (num(s.hamP) ?? 50) / 100, wp = wT ? 1 : c.wP / 100, ip = iT ? 1 : c.iP / 100, ham = !!s.ham, mode = s.mode;
     const K = mode === 'inno' || mode === 'best' ? Math.round(num(s.goal) ?? c.gMax) : 0, [, atk, stat] = tbl.find(r => r[0] === pct);
     const err = m => this.setState({ tsErr: m, tsRes: null, tsBusy: false });
@@ -4708,7 +4708,7 @@ class Component extends DCLogic {
     if (mode === 'white' && wp <= 0) return err('순백의 주문서 확률을 넣어 주세요');
     if (mode === 'best' && ip <= 0 && wp <= 0) return err('순백·이노센트 확률을 넣어 주세요');
     if (mode === 'inno' || mode === 'best') { if (mode === 'inno' && ip <= 0) return err('이노센트 주문서 확률을 넣어 주세요'); if (K < 1 || K > c.gMax) return err('목표 성공 횟수는 1~' + c.gMax + ' 사이로 넣어 주세요'); if (ham && hp <= 0 && K > slots) return err('황금 망치 확률이 0%라 목표를 못 채워요'); }
-    const pr = k => (num(s.price[k]) || 0) / (k === 'trace' ? 1000 : 1), sh = s.sun ? 0.5 : 1, P = { t: pr('trace'), w: wT ? 20000 * sh * pr('trace') : pr('white'), i: iT ? 12000 * sh * pr('trace') : pr('inno'), h: pr('ham') }, wTr = wT ? 20000 * sh : 0, iTr = iT ? 12000 * sh : 0;
+    const pr = k => (num(s.price[k]) || 0) / (k === 'trace' ? 1000 : 1), sh = s.sun ? 0.5 : 1, P = { t: pr('trace'), w: wT ? 20000 * sh * pr('trace') : pr('white'), i: iT ? INT * sh * pr('trace') : pr('inno'), h: pr('ham') }, wTr = wT ? 20000 * sh : 0, iTr = iT ? INT * sh : 0;
     let pol = null;
     if (mode === 'best') { const ct0 = cnt * P.t, tot = ct0 + P.w + P.i, R0 = this.tsPolicy(slots, K, p, wp, ip, tot ? ct0 : 1, tot ? P.w : 0, tot ? P.i : 0, g); if (!R0) return err('확률이 너무 낮아 계산이 안 돼요'); pol = R0; }
     const N = 100000, TR = new Float64Array(N), MS = new Float64Array(N), dist = new Array(c.gMax + 1).fill(0);
@@ -4757,7 +4757,7 @@ class Component extends DCLogic {
       const cards = [{ label: '평균 흔적', val: f(avgT * cnt + (sW * wTr + sI * iTr) / R), sub: '주흔작 ' + f1(avgT) + '번 · 순백 ' + f1(sW / R) + '개 · 이노 ' + f1(sI / R) + '개' + (wT || iT ? ' (' + [wT ? '순백' : '', iT ? '이노' : ''].filter(Boolean).join('·') + ' 흔적 포함)' : '') }];
       if (hasMeso) cards.push({ label: '평균 메소', val: mz(ms.reduce((a, b) => a + b, 0) / R), sub: '입력한 가격 기준' });
       if (mode === 'white' || mode === 'best') cards.push({ label: '순백의 주문서', val: f1(sW / R) + '개', sub: wT ? '흔적 20,000개짜리 · 평균 사용' : '경매장 ' + c.wP + '% · 평균 사용' });
-      if (mode === 'inno' || mode === 'best') cards.push({ label: '이노센트 주문서', val: f1(sI / R) + '개', sub: iT ? '흔적 12,000개짜리 · 평균 사용' : '경매장 ' + c.iP + '% · 평균 사용' });
+      if (mode === 'inno' || mode === 'best') cards.push({ label: '이노센트 주문서', val: f1(sI / R) + '개', sub: iT ? INM + ' 흔적 ' + INT.toLocaleString() + '개짜리 · 평균 사용' : '경매장 ' + c.iP + '% · 평균 사용' });
       if (ham) cards.push({ label: '황금 망치', val: f1(sH / R) + '개', sub: mode === 'inno' ? '평균 사용' : '성공 ' + (Math.round(sHamOk / R * 1000) / 10) + '%' });
       const fullA = slots * atk + (four && slots >= 4 ? 1 : 0), fullS = slots * stat;
       cards.push({ label: '전부 성공 시 능력치', val: [fullA ? '공/마 +' + fullA : '', fullS ? '주스탯 +' + fullS : ''].filter(Boolean).join(' · ') || '방어력', sub: slots + '번 성공 기준', small: true });
@@ -4765,7 +4765,7 @@ class Component extends DCLogic {
       const distRows = mode === 'white' ? [] : dist.map((v, i) => ({ i, v })).filter(o => o.v > 0 && (mode === 'none' || o.i >= K)).reverse().map(o => ({ c: o.i + '번', prob: (Math.round(o.v / R * 10000) / 100) + '%', atk: '+' + (o.i * atk + (four && o.i >= 4 ? 1 : 0)), stat: '+' + o.i * stat, bg: '#fff' }));
       const lines = [{ label: '주문의 흔적', qty: f(avgT * cnt) + '개', meso: hasMeso ? mz(sT * cnt * P.t / R) : '-' }];
       if (mode === 'white' || mode === 'best') lines.push({ label: '순백의 주문서' + (wT ? ' (흔적 교환)' : ' ' + c.wP + '%'), qty: f1(sW / R) + '개', meso: hasMeso ? mz(sW * P.w / R) : '-' });
-      if (mode === 'inno' || mode === 'best') lines.push({ label: '이노센트 주문서' + (iT ? ' (흔적 교환)' : ' ' + c.iP + '%'), qty: f1(sI / R) + '개', meso: hasMeso ? mz(sI * P.i / R) : '-' });
+      if (mode === 'inno' || mode === 'best') lines.push({ label: INM + (iT ? ' (흔적 교환)' : ' ' + c.iP + '%'), qty: f1(sI / R) + '개', meso: hasMeso ? mz(sI * P.i / R) : '-' });
       if (ham) lines.push({ label: '황금 망치', qty: f1(sH / R) + '개', meso: hasMeso ? mz(sH * P.h / R) : '-' });
       const traceTot = f(avgT * cnt + (sW * wTr + sI * iTr) / R), ledger = { lines, traceTot, tries: f1(avgT), total: hasMeso ? mz(ms.reduce((a, b) => a + b, 0) / R) : traceTot + '개', totalLabel: hasMeso ? '합계 · 평균 메소' : '합계 · 평균 흔적', fullTxt: ([fullA ? '공/마 +' + fullA : '', fullS ? '주스탯 +' + fullS : ''].filter(Boolean).join(' · ') || '방어력') };
       const title = s.type + ' ' + c.lv + '제 · ' + pct + '% (' + c.rate + '%) · 업횟 ' + slots + (ham ? ' + 황금 망치' : '') + (mode === 'inno' || mode === 'best' ? ' · 목표 ' + K + '번 성공' : '');
@@ -5055,7 +5055,7 @@ class Component extends DCLogic {
         protAll: () => { const all = [15, 16, 17].every(s => (sf.prot || {})[s]); set({ prot: all ? {} : { 15: true, 16: true, 17: true } }); },
         modes: [['auto', '유리한 쪽 자동'], ['manual', '직접 고르기'], ['all12', '항상 12성 복구']].map(([k, l]) => ({ label: l, ...on(sf.restMode === k), pick: () => set({ restMode: k, ...(k === 'manual' && sf.restMode !== 'manual' ? { rest: { ...pol } } : {}) }) })),
         rest: [15, 16, 17, 18, 19, 20, 21, 22].map(s => { const r = M.rest(s), v = !!pol[s]; return { label: s + '성', sub: fmtS(r.m) + ' + ' + r.n + '개', bg: v ? 'oklch(0.94 0.035 255)' : '#fff', color: v ? 'oklch(0.3 0.09 255)' : '#9a9ca1', border: v ? 'oklch(0.48 0.17 255)' : '#e3e3e0', pick: () => set({ restMode: 'manual', rest: { ...pol, [s]: !v } }) }; }),
-        evs: EV.filter(e => e[0] === 'none' || e[0] === 'shine').map(([k, l, sub]) => { const o = sf.ev === k; return { label: l, sub, hasSub: false, bg: o ? 'oklch(0.48 0.17 255)' : '#fff', border: o ? 'oklch(0.48 0.17 255)' : '#e3e3e0', dot: o ? '#fff' : '#d0d1d4', color: o ? '#fff' : '#2a2b2f', subColor: o ? 'oklch(0.93 0.03 255)' : '#6b6d73', pick: () => set({ ev: k }) }; }),
+        evs: EV.filter(e => e[0] === 'none' || e[0] === 'shine' || e[0] === 'd30').map(([k, l, sub]) => { const o = sf.ev === k; return { label: l, sub, hasSub: false, bg: o ? 'oklch(0.48 0.17 255)' : '#fff', border: o ? 'oklch(0.48 0.17 255)' : '#e3e3e0', dot: o ? '#fff' : '#d0d1d4', color: o ? '#fff' : '#2a2b2f', subColor: o ? 'oklch(0.93 0.03 255)' : '#6b6d73', pick: () => set({ ev: k }) }; }),
         mvps: [[0, '없음'], [0.03, '실버'], [0.05, '골드'], [0.1, '다이아']].map(([v, l]) => ({ label: l, ...on((sf.mvp || 0) === v), pick: () => set({ mvp: v }) })),
         pcBtn: { label: 'PC방', ...on(!!sf.pc), pick: () => set({ pc: !sf.pc }) },
         rows,
@@ -8598,7 +8598,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 216,
+      isAdmin: admin, appVer: 217,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
