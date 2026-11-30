@@ -647,7 +647,7 @@ main[data-dk="1"] [data-m="rng"] > span:nth-child(3){color:#8d8c88!important;}
           <button onClick="{{ o.pick }}" style="padding:8px 14px;border:1px solid {{ o.border }};border-radius:8px;background:{{ o.bg }};color:{{ o.color }};font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">{{ o.label }}</button>
         </sc-for>
         <label style="display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid {{ t.tmCustomBorder }};border-radius:8px;background:{{ t.tmCustomBg }};font-size:14px;font-weight:600;color:#3a3b3f;">
-          <input type="number" min="1" value="{{ t.tmCustom }}" onChange="{{ t.onTmCustom }}" onFocus="{{ t.pickTmCustom }}" placeholder="직접" style="box-sizing:border-box;width:64px;padding:4px 6px;border:1px solid #e3e3e0;border-radius:6px;font-size:14px;text-align:center;background:#fff;">분
+          <input type="number" min="1" max="360" title="최대 360분(6시간)" value="{{ t.tmCustom }}" onChange="{{ t.onTmCustom }}" onFocus="{{ t.pickTmCustom }}" placeholder="직접" style="box-sizing:border-box;width:64px;padding:4px 6px;border:1px solid #e3e3e0;border-radius:6px;font-size:14px;text-align:center;background:#fff;">분
         </label>
       </div>
       <div style="display:flex;align-items:center;gap:14px;">
@@ -6089,13 +6089,13 @@ class Component extends DCLogic {
     return {
       timers: L.map((tm, i) => ({ ...this.timerRow(tm), num: '타이머 ' + (i + 1), canRemove: L.length > 1, remove: () => { this._tms = L.filter(x => x !== tm); this.forceUpdate(); } })),
       addTimer: () => { L.push({ id: 't' + Date.now(), sel: 30, custom: '', end: 0 }); this.forceUpdate(); },
-      ...(() => { const M = this._rep || (this._rep = { id: 'rep', sel: 'rep', custom: '', every: Number(localStorage.getItem(KEY + ':repEvery') ?? 10), sec: Number(localStorage.getItem(KEY + ':repSec')) || 0, end: 0 }), r = this.timerRow(M), now = Date.now(), evS = Math.max(5, (M.every || 0) * 60 + (M.sec || 0)), total = Math.floor(7200 / evS);
+      ...(() => { const M = this._rep || (this._rep = { id: 'rep', sel: 'rep', custom: '', every: Number(localStorage.getItem(KEY + ':repEvery') ?? 10), sec: Number(localStorage.getItem(KEY + ':repSec')) || 0, end: 0 }), r = this.timerRow(M), now = Date.now(), evS = Math.max(5, (M.every || 0) * 60 + (M.sec || 0)), total = Math.floor(21600 / evS);
         const busy = M.end > now || M.pausedLeft > 0, step = M.end > now ? (M.lastMin || 0) : 0;
         return { repEvery: String(M.every ?? 0), repSec: String(M.sec ?? 0), repLocked: busy,
           onRepEvery: e => { const n = Math.min(120, Math.max(0, Math.floor(Number(e.target.value) || 0))); M.every = n; localStorage.setItem(KEY + ':repEvery', n); this.forceUpdate(); },
           onRepSec: e => { const n = Math.min(59, Math.max(0, Math.floor(Number(e.target.value) || 0))); M.sec = n; localStorage.setItem(KEY + ':repSec', n); this.forceUpdate(); },
           repLeft: r.tmLeft, repColor: r.tmColor, repBtn: r.tmBtn, repBtnBg: r.tmBtnBg, repToggle: r.tmToggle, repReset: r.tmReset, repShowReset: r.showReset, repStatus: r.tmStatus, repStBg: r.tmStBg, repStColor: r.tmStColor,
-          repStep: busy ? step + ' / ' + total + '회' : '2시간 동안 알림 (' + total + '회)' }; })(),
+          repStep: busy ? step + ' / ' + total + '회' : '6시간 동안 알림 (' + total + '회)' }; })(),
       ...(() => { const M = this._m1 || (this._m1 = { id: 'm1', sel: 'm1', custom: '', end: 0 }), r = this.timerRow(M), now = Date.now();
         const step = M.end > now ? Math.floor((now - M.start) / 60000) + 1 : 0;
         return { m1Left: r.tmLeft, m1Color: r.tmColor, m1Btn: r.tmBtn, m1BtnBg: r.tmBtnBg, m1Toggle: r.tmToggle, m1Reset: r.tmReset, m1ShowReset: r.showReset, m1Status: r.tmStatus, m1StBg: r.tmStBg, m1StColor: r.tmStColor,
@@ -6116,7 +6116,7 @@ class Component extends DCLogic {
   }
   timerRow(tm) {
     const now = Date.now();
-    const mins = tm.sel === 'c' ? Math.max(0, Number(tm.custom) || 0) : tm.sel === 'rep' ? 120 : tm.sel === 'm1' || tm.sel === 'm15' || tm.sel === 'm10' || tm.sel === 'm10b' ? 30 : tm.sel, running = tm.end > now;
+    const mins = tm.sel === 'c' ? Math.min(360, Math.max(0, Number(tm.custom) || 0)) : tm.sel === 'rep' ? 360 : tm.sel === 'm1' || tm.sel === 'm15' || tm.sel === 'm10' || tm.sel === 'm10b' ? 30 : tm.sel, running = tm.end > now;
     const paused = !running && tm.pausedLeft > 0;
     const left = running ? tm.end - now : paused ? tm.pausedLeft : mins * 60000, sec = Math.ceil(left / 1000), hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
     const fmt = (hh ? hh + ':' + String(mm).padStart(2, '0') : String(mm)) + ':' + String(ss).padStart(2, '0');
@@ -6124,7 +6124,7 @@ class Component extends DCLogic {
     const opt = (v, label) => { const on = tm.sel === v; return { label, pick: () => { if (running) return; tm.sel = v; tm.done = 0; this.forceUpdate(); }, bg: on ? 'oklch(0.48 0.17 255)' : '#fff', color: on ? '#fff' : '#3a3b3f', border: on ? 'oklch(0.48 0.17 255)' : '#e3e3e0' }; };
     const cOn = tm.sel === 'c';
     return {
-      tmOpts: [opt(120, '2시간'), opt(30, '30분'), opt(20, '20분'), opt(10, '10분')],
+      tmOpts: [opt(360, '6시간'), opt(120, '2시간'), opt(30, '30분'), opt(20, '20분'), opt(10, '10분')],
       tmCustom: tm.custom, onTmCustom: e => { tm.custom = e.target.value; tm.sel = 'c'; this.forceUpdate(); }, pickTmCustom: () => { if (!running) { tm.sel = 'c'; this.forceUpdate(); } },
       tmCustomBg: cOn ? 'oklch(0.94 0.035 255)' : '#fff', tmCustomBorder: cOn ? 'oklch(0.48 0.17 255)' : '#e3e3e0',
       tmLeft: done ? '끝!' : fmt, tmColor: done ? 'oklch(0.55 0.2 25)' : running ? 'oklch(0.3 0.09 255)' : '#9a9ca1',
@@ -8599,7 +8599,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 217,
+      isAdmin: admin, appVer: 218,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
