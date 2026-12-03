@@ -7932,6 +7932,39 @@ class Component extends DCLogic {
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } catch (e) { alert(job + ' 중간전환 그림이 없어요 (' + src + ')'); }
   }
+  _jobTag(c, job, PL, tagY) {
+    // 제목전환(제목만 이미지)과 같은 직업 아이콘 + 이름표
+    const h0 = (HEXA[job] || [])[0], slug = h0 ? h0.replace(/^img\/hexa-|\.png$/g, '') : (job === '레테' ? 'lethe' : ''), hu = TRANS_HUE[slug] ?? 300;
+    const F = 'Pretendard, "Noto Sans KR", sans-serif', ICON = 46, tagX = PL + 8 + ICON + 10, tagH = 46;
+    c.save(); c.font = '900 30px ' + F; c.letterSpacing = '1px'; const tagW = c.measureText(job).width + 28; c.restore();
+    const col = (l, ch, a) => 'oklch(' + l + ' ' + ch + ' ' + hu + (a != null ? ' / ' + a : '') + ')';
+    c.save();
+    // 직업 상징 아이콘
+    const ix = PL + 8 + ICON / 2, iy = tagY + tagH / 2, kind = JOB_ICON[slug] || 'star4';
+    c.save(); c.translate(ix, iy); const r = ICON / 2; let pth = new Path2D();
+    if (kind === 'star4' || kind === 'star6' || kind === 'sun') {
+      const n = kind === 'star4' ? 4 : kind === 'star6' ? 6 : 8, k = kind === 'star4' ? r * 0.17 : kind === 'star6' ? r * 0.22 : r * 0.62, R = kind === 'sun' ? r * 0.98 : r;
+      c.rotate(kind === 'star4' ? 20 * Math.PI / 180 : 0);
+      for (let i = 0; i < n * 2; i++) { const an = Math.PI * i / n - Math.PI / 2, rr = i % 2 ? k : R; i ? pth.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : pth.moveTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+      pth.closePath();
+    } else { const P = new Path2D(JOB_ICON_PATH[kind]), M = new DOMMatrix().translate(-r, -r).scale(ICON / 24); pth.addPath(P, M); }
+    let g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, col(0.95, 0.04)); g.addColorStop(0.5, col(0.68, 0.18)); g.addColorStop(1, col(0.45, 0.2));
+    c.shadowColor = col(0.7, 0.2, 0.9); c.shadowBlur = 10; c.fillStyle = g; c.fill(pth, ['gear', 'eye', 'crystal', 'shield', 'card', 'rocket', 'chip', 'orb'].includes(kind) ? 'evenodd' : 'nonzero'); c.shadowBlur = 0;
+    c.lineWidth = 1.6; c.lineJoin = 'round'; c.strokeStyle = col(0.25, 0.1); c.stroke(pth);
+    if (kind === 'demon') { const E = new Path2D(); E.addPath(new Path2D('M7 12.6l4 1.6-.6 1.8-3.4-1.2zM17 12.6l-4 1.6.6 1.8 3.4-1.2zM9.5 18.5h5l-.8 1.4h-3.4z'), new DOMMatrix().translate(-r, -r).scale(ICON / 24)); c.fillStyle = col(0.2, 0.08); c.fill(E); }
+    if (kind === 'star4' || kind === 'star6' || kind === 'sun') { c.beginPath(); c.arc(0, 0, r * (kind === 'sun' ? 0.42 : 0.2), 0, Math.PI * 2); c.fillStyle = kind === 'sun' ? col(0.92, 0.08) : col(0.2, 0.06); c.fill(); c.lineWidth = 2; c.strokeStyle = kind === 'sun' ? col(0.3, 0.1) : col(0.93, 0.05); c.stroke(); }
+    c.restore();
+    // 직업 이름표
+    c.save(); c.shadowColor = col(0.65, 0.2, 0.55); c.shadowBlur = 12;
+    g = c.createLinearGradient(0, tagY, 0, tagY + tagH); g.addColorStop(0, col(0.5, 0.2)); g.addColorStop(1, col(0.3, 0.12));
+    c.beginPath(); c.roundRect(tagX, tagY, tagW, tagH, 10); c.fillStyle = g; c.fill(); c.restore();
+    c.beginPath(); c.roundRect(tagX + 1, tagY + 1, tagW - 2, tagH - 2, 9); c.lineWidth = 2; c.strokeStyle = col(0.8, 0.1); c.stroke();
+    c.font = '900 30px ' + F; c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.letterSpacing = '1px'; c.fillText(job, tagX + 14, tagY + tagH / 2 + 1);
+    // 반짝이
+    c.font = '22px ' + F; c.shadowColor = col(0.7, 0.2); c.shadowBlur = 8; c.fillStyle = col(0.88, 0.07); c.fillText('✦', PL - 4, tagY - 4);
+    c.font = '16px ' + F; c.fillText('✦', tagX + tagW + 8, tagY - 2); c.shadowBlur = 0;
+    c.restore();
+  }
   async saveTitleImg(job) {
     // 제목만 이미지: 배경 투명 · 글자 크기에 맞춤 · 직업 색(TRANS_HUE) 별 아이콘 + 직업 이름표 + 흰 테두리 제목
     const t = (window.prompt('이미지에 넣을 제목을 입력하세요', '') || '').trim(); if (!t) return;
@@ -7995,7 +8028,7 @@ class Component extends DCLogic {
       await new Promise(r => setTimeout(r, 300));
       const W = 1920, H = 1080, PAD = 90, TOP = 222, BOT = 60, CP = 44;
       const gh = (HEXA[job] || [])[0], gslug = gh ? gh.replace(/^img\/hexa-|\.png$/g, '') : (job === '레테' ? 'lethe' : ''), ghu = TRANS_HUE[gslug] ?? 300;
-      const GBG = 'oklch(0.955 0.018 ' + ghu + ')', GC1 = 'oklch(0.5 0.17 ' + ghu + ')', GC2 = 'oklch(0.83 0.09 ' + ghu + ')', GTX = 'oklch(0.2 0.03 ' + ghu + ')';
+      const GBG = '#EFEFEF', GC1 = 'oklch(0.5 0.17 ' + ghu + ')', GC2 = 'oklch(0.83 0.09 ' + ghu + ')', GTX = 'oklch(0.2 0.03 ' + ghu + ')';
       const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
       let seq = 0;
       list = list.flatMap(it => { const sec = document.getElementById('gs-' + it.i); const hs = sec ? [...sec.querySelectorAll('[data-seqhead]')] : []; return hs.length > 1 ? hs.map(h => ({ ...it, title: h.getAttribute('data-seqhead'), grp: h.getAttribute('data-seqgrp') })) : [it]; });
@@ -8045,9 +8078,8 @@ class Component extends DCLogic {
         x.fillStyle = GBG; x.fillRect(0, 0, W, H);
         x.textBaseline = 'alphabetic'; x.textAlign = 'left';
         const gem = (X, Y, w, h, k, col) => { x.beginPath(); x.moveTo(X + w / 2, Y); x.lineTo(X + w, Y + h * k); x.lineTo(X + w / 2, Y + h); x.lineTo(X, Y + h * k); x.closePath(); x.fillStyle = col; x.fill(); };
-        gem(PAD, 88, 44, 96, 0.4, GC1); gem(PAD + 11, 100, 22, 44, 0.45, GC2);
-        x.font = "700 30px Pretendard, sans-serif"; x.fillStyle = GC1; x.fillText(job + ' · 직업가이드', PAD + 72, 104);
-        x.font = "800 80px Pretendard, sans-serif"; x.fillStyle = GTX; x.fillText(it.title, PAD + 68, 186);
+        this._jobTag(x, job, PAD - 8, 62); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.letterSpacing = '0px'; x.shadowBlur = 0;
+        x.font = "800 80px Pretendard, sans-serif"; x.fillStyle = GTX; x.fillText(it.title, PAD + 6, 196);
         const cw = shot.width / 2, ch = shot.height / 2, aw = W - PAD * 2 - CP * 2, ah = H - TOP - BOT - CP * 2;
         const sA = Math.min(aw / cw, ah / ch, 1.7), sB = Math.min(awB / cw, ahB / ch, 1.7), useB = sB > sA * 1.05;
         const s = useB ? sB : sA, dw = cw * s, dh = ch * s, bw = dw + CP * 2, bh = dh + CP * 2, bx = useB ? bxL : (W - bw) / 2, by = useB ? 60 + (H - 120 - bh) / 2 : TOP;
@@ -8625,7 +8657,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 225,
+      isAdmin: admin, appVer: 226,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
