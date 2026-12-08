@@ -3728,7 +3728,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
             <span style="width:70px;flex:none;text-align:center;font-size:15px;font-weight:{{ td.weight }};color:oklch(0.36 0.17 255);font-variant-numeric:tabular-nums;">{{ td.label }}</span>
           </sc-for>
           <span style="width:80px;flex:none;text-align:center;font-size:15px;font-weight:700;color:oklch(0.36 0.17 255);">등락폭</span>
-          <span data-m="spk" style="width:88px;flex:none;text-align:center;font-size:15px;font-weight:700;color:oklch(0.36 0.17 255);">4주</span>
+          <span data-m="spk" style="width:88px;flex:none;text-align:center;font-size:15px;font-weight:700;color:oklch(0.36 0.17 255);">6주</span>
         </div>
       </sc-if>
       <sc-for list="{{ rg.rows }}" as="row" hint-placeholder-count="7">
@@ -3832,7 +3832,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
           <span style="flex:1;min-width:0;padding-left:8px;">아이템</span>
           <sc-for list="{{ tableDates }}" as="td" hint-placeholder-count="4"><span style="width:70px;flex:none;text-align:center;">{{ td.label }}</span></sc-for>
           <span style="width:80px;flex:none;text-align:center;">등락폭</span>
-          <span data-m="spk" style="width:88px;flex:none;text-align:center;">4주</span>
+          <span data-m="spk" style="width:88px;flex:none;text-align:center;">6주</span>
         </div>
         <sc-for list="{{ pg.ktRows }}" as="row" hint-placeholder-count="4">
           <div data-dk="row" style="padding:10px 8px 10px 10px;border-top:1px solid #f0f0ee;background:{{ row.bg }};">
@@ -3866,7 +3866,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
             <span style="width:70px;flex:none;text-align:center;font-size:15px;font-weight:{{ td.weight }};color:oklch(0.36 0.17 255);font-variant-numeric:tabular-nums;">{{ td.label }}</span>
           </sc-for>
           <span style="width:80px;flex:none;text-align:center;font-size:15px;font-weight:700;color:oklch(0.36 0.17 255);">등락폭</span>
-          <span data-m="spk" style="width:88px;flex:none;text-align:center;font-size:15px;font-weight:700;color:oklch(0.36 0.17 255);">4주</span>
+          <span data-m="spk" style="width:88px;flex:none;text-align:center;font-size:15px;font-weight:700;color:oklch(0.36 0.17 255);">6주</span>
         </div>
         <sc-for list="{{ pg.rows }}" as="row" hint-placeholder-count="7">
           <div data-m="trow" data-dk="row" style="height:66px;box-sizing:border-box;display:flex;gap:2px;align-items:center;padding:0 4px 0 6px;border-bottom:1px solid #f0f0ee;background:{{ row.bg }};">
@@ -4202,6 +4202,8 @@ PRESETS['깡통30%'] = { dates: D4.slice(), categoryLabel: '노작 주스탯 30%
   ...ktCol('INT', 'kti_', [39, 36.5, 47.4, 25, 40, 33, 45, 40, 67.7, 82, 110, 74, 104, 118, 264]),
   ...ktCol('LUK', 'ktl_', [25, 26, 29.9, 19, 28, 31, 34.4, 25, 44, 63.3, 81, 48.9, 83, 91.1, 255]),
 ] };
+// 탭 버튼에 보이는 이름(저장 이름은 그대로)
+const TAB_LABEL = { '기타아이템': '기타 · 시드링' };
 const TABS = ['블루아카이브', '기타아이템', '자석펫', '캐시아이템', '드메아이템', '깡통30%', '여명장신구', '보스장신구', '칠흑장신구', '광휘의보스', '미트라', '보조무기', '에테르넬', '쿨뚝크뎀장갑', '아케인', '앱솔랩스', '카루타'];
 const REF = '드메아이템';
 const HIDDEN_TABS = ['깡통30%', '쿨뚝크뎀장갑'];
@@ -8509,6 +8511,7 @@ class Component extends DCLogic {
     };
     const n = data.dates.length;
     const last4 = Math.max(0, n - 4);
+    const rmSpark = n >= 4 ? (data.removed || []).slice(-2) : []; // 표 옆 작은 그래프만 6주(앞 2주는 지난 기록)
     const dk = this.state.theme === 'dark' && !this._imgBusy;
     const upC = dk ? 'oklch(0.72 0.17 25)' : 'oklch(0.56 0.2 25)', dnC = dk ? 'oklch(0.74 0.13 245)' : 'oklch(0.5 0.18 260)', grC = dk ? 'oklch(0.74 0.14 150)' : 'oklch(0.55 0.15 150)';
     const upColor = this.props.deltaStyle === 'western' ? grC : upC;
@@ -8535,8 +8538,9 @@ class Component extends DCLogic {
         return { text: fmt(v), size: latest ? '23px' : '19px', weight: latest ? 700 : 500, color: latest ? (dk ? 'oklch(0.9 0.08 85)' : '#1b1c1f') : (dk ? '#8d8c88' : '#6b6d73') };
       });
       const sel = this.state.selected === it.id;
-      const spark = (() => { const P = vs.map((v, i) => [i, num(v)]).filter(p => p[1] !== null && p[1] > 0); if (P.length < 2) return { sparkPath: '', sparkY: 14, sparkX: 42, sparkR: 0 };
-        const lo = Math.min(...P.map(p => p[1])), hi = Math.max(...P.map(p => p[1])), sp = hi - lo || 1, W = Math.max(1, vs.length - 1);
+      const sv = rmSpark.map(r => ((r.vals || {})[it.id] ?? '')).concat(vs);
+      const spark = (() => { const P = sv.map((v, i) => [i, num(v)]).filter(p => p[1] !== null && p[1] > 0); if (P.length < 2) return { sparkPath: '', sparkY: 14, sparkX: 42, sparkR: 0 };
+        const lo = Math.min(...P.map(p => p[1])), hi = Math.max(...P.map(p => p[1])), sp = hi - lo || 1, W = Math.max(1, sv.length - 1);
         const pt = P.map(([i, v]) => [4 + i / W * 76, hi === lo ? 14 : 24 - (v - lo) / sp * 20]);
         const l = pt[pt.length - 1]; return { sparkPath: pt.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '), sparkX: l[0].toFixed(1), sparkY: l[1].toFixed(1), sparkR: 3 }; })();
       const nk = (it.name || '').replace(UNIT_RE, '').replace(/\s+/g, '');
@@ -8672,7 +8676,7 @@ class Component extends DCLogic {
             else if (ar === '옥션' && t === '인구수') note = ['월드 인구수는 넥슨 Open API의 공개 랭킹 정보를 바탕으로, 최근 접속한 캐릭터를 월드별로 세어 주마다 기록한 값입니다.', '표의 비율은 전체 활동 캐릭터 중 해당 월드가 차지하는 몫이고, 그래프는 기록이 있는 모든 주의 증감을 보여줍니다. 에오스·핼리오스는 따로 구분해 맨 아래에 표시합니다.', '부캐릭터와 휴면 계정은 일부만 포함되므로 실제 유저 수가 아니라 월드 간 흐름을 비교하는 용도로 봐 주세요.'];
             else if (ar === '옥션' && t === '썬데이') note = ['썬데이 메이플은 매주 일요일에 열리는 혜택 이벤트입니다. 메이플스토리 공식 공지에서 이번 주 혜택 이미지를 자동으로 받아와 보여줍니다.', '공지가 올라오는 금요일부터 일요일까지는 첫 화면 위쪽에도 표시됩니다.'];
             else if (ar === '옥션' && data && data.items.length && !['방송', '문의', '방문자', '검토', '챌린저스'].includes(t)) note = [
-              '\'' + t + '\' 탭은 ' + (DESC[t] || t + ' 분류 아이템') + '의 경매장 가격을 매주 같은 조건으로 기록한 표입니다. 각 줄에는 최근 4주 가격과 지난주 대비 등락폭이 나옵니다.',
+              '\'' + (TAB_LABEL[t] || t) + '\' 탭은 ' + (DESC[t] || t + ' 분류 아이템') + '의 경매장 가격을 매주 같은 조건으로 기록한 표입니다. 각 줄에는 최근 4주 가격과 지난주 대비 등락폭이 나옵니다.',
               '빨간색은 가격이 오른 것, 파란색은 내린 것입니다. 오른쪽 막대그래프는 같은 묶음 안에서 아이템끼리 가격을 비교한 것으로, 막대가 길수록 비쌉니다. 스탯 버튼이 있는 묶음은 STR·DEX·INT·LUK별 가격을 따로 볼 수 있습니다.',
               '가격은 전서버 기준으로 운영자가 게임 안 경매장에서 직접 확인한 최저가 근처 값이며, 매물 상황에 따라 실제 가격과 차이가 있을 수 있습니다. 같은 내용은 매주 유튜브 시세 영상으로도 정리합니다.'];
             else if (ar === '강화') note = ['스타포스 기댓값은 장비 레벨, 시작·목표 별 수, 이벤트(샤이닝 스타포스, 썬데이 메이플 등) 조건으로 강화를 10만 번 시뮬레이션해 평균 메소, 파괴 횟수, 단계별 비용을 계산합니다. 강화 확률은 넥슨 공식 확률 공개 자료를 따릅니다.', '주문의 흔적 계산기는 장비 종류와 업그레이드 횟수, 순백·이노센트 주문서 가격(비우면 옥션 시세)을 넣으면 평균 흔적 개수와 메소, 상황별 추천 전략을 보여줍니다.', '결과는 평균값이라 실제 강화에서는 운에 따라 크게 달라질 수 있습니다.'];
@@ -8706,7 +8710,7 @@ class Component extends DCLogic {
       syncMsg: this.state.syncMsg || '',
       syncNow: () => this.pushAll(),
       title: tab,
-      tabs: TABS.filter(t => !HIDDEN_TABS.includes(t) && (admin || !all[t] || (all[t].items || []).some(it => !it.hidden))).map(t => { const on = t === this.state.tab; return { label: t, onClick: () => this.switchTab(t), bg: on ? 'oklch(0.42 0.09 262)' : '#fff', color: on ? '#fff' : '#3a3b3f', weight: 800, border: on ? 'oklch(0.42 0.09 262)' : '#e3e3e0' }; }),
+      tabs: TABS.filter(t => !HIDDEN_TABS.includes(t) && (admin || !all[t] || (all[t].items || []).some(it => !it.hidden))).map(t => { const on = t === this.state.tab; return { label: TAB_LABEL[t] || t, onClick: () => this.switchTab(t), bg: on ? 'oklch(0.42 0.09 262)' : '#fff', color: on ? '#fff' : '#3a3b3f', weight: 800, border: on ? 'oklch(0.42 0.09 262)' : '#e3e3e0' }; }),
       isEmpty: data.items.length === 0,
       server: this.props.server ?? '전서버',
       categoryLabel: data.categoryLabel ?? this.props.categoryLabel ?? '아이템드랍 1줄',
@@ -8753,7 +8757,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 238,
+      isAdmin: admin, appVer: 239,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
