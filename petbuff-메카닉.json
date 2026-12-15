@@ -26,7 +26,7 @@
     },
     {
       "name": "메카닉 부스터",
-      "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFMHKHPBMG",
+      "icon": "/img/petbuff-mechanic-booster.png",
       "count": 963,
       "pct": 96.3,
       "tier": "2차",
