@@ -2946,10 +2946,56 @@ main[data-dk="1"] [data-m="rng"] > span:nth-child(3){color:#8d8c88!important;}
       <button onClick="{{ statsTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ statsTab.border }};background:{{ statsTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ statsTab.weight }};color:{{ statsTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">방문자</button>
       <button onClick="{{ reviewTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ reviewTab.border }};background:{{ reviewTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ reviewTab.weight }};color:{{ reviewTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">검토</button>
       <button onClick="{{ chalTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ chalTab.border }};background:{{ chalTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ chalTab.weight }};color:{{ chalTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">챌린저스</button>
+      <button onClick="{{ cgTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ cgTab.border }};background:{{ cgTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ cgTab.weight }};color:{{ cgTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">챌린저스 등급 계산기</button>
     </sc-if>
   </div>
 </nav>
 
+<sc-if value="{{ isCg }}" hint-placeholder-val="{{ false }}">
+<div data-m="wrap" style="max-width:1120px;margin:0 auto;padding:40px 28px 64px;display:flex;flex-direction:column;gap:18px;">
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-0.02em;">챌린저스 등급 계산기</h1>
+    <span style="font-size:14px;color:#6b6d73;">레벨·처치한 보스·시즌 미션·주간 성장 미션을 고르면 챌린저스 포인트와 코인을 계산해요. (관리자 전용)</span>
+  </div>
+  <div style="position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">챌린저스 포인트</span><span style="font-size:28px;font-weight:800;color:oklch(0.45 0.17 255);font-variant-numeric:tabular-nums;">{{ cgPt }}</span><span style="font-size:12px;color:#9a9ca1;">레벨 {{ cgPtLv }} + 보스 {{ cgPtBoss }}</span></div>
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">챌린저스 코인</span><span style="font-size:28px;font-weight:800;color:oklch(0.55 0.15 70);font-variant-numeric:tabular-nums;">{{ cgCoin }}</span><span style="font-size:12px;color:#9a9ca1;">레벨 {{ cgCoinLv }} · 보스 {{ cgCoinBoss }} · 미션 {{ cgCoinMis }} · 주간 {{ cgCoinWk }}</span></div>
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">상급 챌린저스 코인</span><span style="font-size:28px;font-weight:800;color:oklch(0.5 0.2 300);font-variant-numeric:tabular-nums;">{{ cgHi }}</span><span style="font-size:12px;color:#9a9ca1;">보스 처치</span></div>
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">등급</span><span style="font-size:22px;font-weight:800;color:#2a2b2f;">{{ cgGrade }}</span><span style="font-size:12px;color:#9a9ca1;">{{ cgGradeSub }}</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+        <span style="font-size:17px;font-weight:800;">레벨</span>
+        <select value="{{ cgLv }}" onChange="{{ cgSetLv }}" style="padding:8px 10px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;">
+          <sc-for list="{{ cgLvOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.t }}</option></sc-for>
+        </select>
+        <span style="font-size:12px;color:#9a9ca1;">고른 단계까지의 레벨 달성 보상을 모두 더해요.</span>
+      </section>
+      <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+        <span style="font-size:17px;font-weight:800;">주간 성장 미션</span>
+        <span style="font-size:13px;color:#6b6d73;">레범몬 5,000마리 / 몬파 6회 / 심볼 일퀘 12회 중 하나 · 1주에 코인 1,500개</span>
+        <div style="display:flex;align-items:center;gap:8px;"><input type="number" min="0" max="20" value="{{ cgWk }}" onChange="{{ cgSetWk }}" style="width:80px;padding:7px 10px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;"></input><span style="font-size:14px;color:#3a3b3f;">주 완료</span></div>
+      </section>
+      <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><button onClick="{{ cgMisToggle }}" style="display:flex;align-items:center;gap:8px;padding:0;border:none;background:transparent;font-family:inherit;cursor:pointer;"><span style="font-size:13px;color:#6b6d73;width:12px;">{{ cgMisArrow }}</span><span style="font-size:17px;font-weight:800;color:#1b1c1f;">시즌 미션 (코인)</span><span style="font-size:13px;color:#9a9ca1;font-weight:600;">{{ cgMisSum }}</span></button><button onClick="{{ cgMisClear }}" style="padding:3px 9px;border:1px solid #e3e3e0;border-radius:6px;background:#fff;font-family:inherit;font-size:12px;cursor:pointer;">모두 해제</button></div>
+        <sc-if value="{{ cgMisOpen }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ cgMis }}" as="r" hint-placeholder-count="5">
+          <button onClick="{{ r.onClick }}" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;border:1px solid {{ r.bd }};background:{{ r.bg }};cursor:pointer;font-family:inherit;font-size:14px;text-align:left;"><span style="flex:none;width:18px;height:18px;border-radius:5px;border:2px solid {{ r.ck }};background:{{ r.ckBg }};color:#fff;font-size:12px;line-height:14px;text-align:center;">{{ r.mark }}</span><span style="flex:none;width:74px;font-size:12px;color:#6b6d73;">{{ r.cat }}</span><span style="flex:1;min-width:0;color:#2a2b2f;">{{ r.name }}</span><span style="flex:none;font-weight:700;color:oklch(0.55 0.15 70);font-variant-numeric:tabular-nums;">{{ r.coin }}</span></button>
+        </sc-for>
+        </sc-if>
+      </section>
+    </div>
+    <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:17px;font-weight:800;">처치한 보스</span><button onClick="{{ cgBossClear }}" style="padding:3px 9px;border:1px solid #e3e3e0;border-radius:6px;background:#fff;font-family:inherit;font-size:12px;cursor:pointer;">모두 해제</button></div>
+      <div style="display:flex;gap:10px;font-size:12px;color:#9a9ca1;padding:0 10px;"><span style="flex:1;"></span><span style="width:58px;text-align:right;">포인트</span><span style="width:50px;text-align:right;">코인</span><span style="width:34px;text-align:right;">상급</span></div>
+      <sc-for list="{{ cgBoss }}" as="r" hint-placeholder-count="8">
+        <button onClick="{{ r.onClick }}" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;border:1px solid {{ r.bd }};background:{{ r.bg }};cursor:pointer;font-family:inherit;font-size:14px;text-align:left;"><span style="flex:none;width:18px;height:18px;border-radius:5px;border:2px solid {{ r.ck }};background:{{ r.ckBg }};color:#fff;font-size:12px;line-height:14px;text-align:center;">{{ r.mark }}</span><span style="flex:1;min-width:0;color:#2a2b2f;">{{ r.name }}</span><span style="width:58px;text-align:right;font-weight:700;color:oklch(0.45 0.17 255);font-variant-numeric:tabular-nums;">{{ r.pt }}</span><span style="width:50px;text-align:right;font-weight:700;color:oklch(0.55 0.15 70);font-variant-numeric:tabular-nums;">{{ r.coin }}</span><span style="width:34px;text-align:right;font-weight:700;color:oklch(0.5 0.2 300);font-variant-numeric:tabular-nums;">{{ r.hi }}</span></button>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</sc-if>
 <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
 <div data-m="wrap" style="max-width:1120px;margin:0 auto;padding:40px 28px 64px;display:flex;flex-direction:column;gap:20px;">
   <div style="display:flex;flex-direction:column;gap:6px;">
@@ -4554,6 +4600,31 @@ const HUNTHOW = { '레테': { groups: [[null, [['켜기', [['스캐터', 'skill-
   '메카닉': { groups: [[null, [['설치기', [['에르다 파운틴', 'bfav-lethe-8'], ['로봇 팩토리', 'bfav-mechanic-robotfactory']]], ['주력기', [['IRON-B', 'skill-mechanic-ironb']]]], '260Lv 이전'], [null, [['설치기', [['에르다 파운틴', 'bfav-lethe-8'], ['로봇 팩토리', 'bfav-mechanic-robotfactory'], ['솔 야누스', 'bfav-lethe-9']]], ['주력기', [['IRON-B', 'skill-mechanic-ironb']]]], '260Lv 이후']],
   lv: [['260Lv 이전', '에르다 파운틴과 로봇 팩토리를 깔아주세요', 'IRON-B 쓰면서 돌면', '호밍 미사일 날아가면서 몹 정리됩니다'], ['260Lv 이후', '에르다 파운틴 / 로봇 팩토리 / 솔 야누스 설치 후', '제자리에서 IRON-B 날리기']] } };
 // 쿨뚝 순서(직업별, 숫자 순서대로) · 시드링은 전 직업 공통(리레4 + 컨티3, 에반만 컨티4 + 리레3)
+// 챌린저스 등급 계산기 (관리자): 보스 [이름, 포인트, 코인, 상급코인], 레벨 단계 [이름, 포인트, 코인], 시즌 미션 [분류, 이름, 코인]
+const CG_BOSS = [['자쿰 (카오스)', 100, 100, 0], ['벨룸 (카오스)', 250, 200, 0], ['매그너스 (하드)', 250, 200, 0], ['파풀라투스 (카오스)', 300, 200, 0], ['스우 (노멀)', 400, 200, 0], ['데미안 (노멀)', 400, 200, 0], ['가디언 엔젤 슬라임 (노멀)', 500, 200, 0], ['루시드 (이지)', 500, 200, 0], ['윌 (이지)', 500, 200, 0],
+  ['루시드 (노멀)', 1000, 300, 0], ['윌 (노멀)', 1000, 300, 0], ['더스크 (노멀)', 1000, 300, 0], ['듄켈 (노멀)', 1000, 300, 0], ['메이린 (노멀)', 1000, 300, 0], ['스우 (하드)', 1500, 400, 0], ['데미안 (하드)', 1500, 400, 0],
+  ['루시드 (하드)', 2000, 600, 0], ['진 힐라 (노멀)', 2000, 600, 0], ['윌 (하드)', 2500, 600, 0], ['가디언 엔젤 슬라임 (카오스)', 2500, 600, 0], ['더스크 (카오스)', 2500, 600, 0], ['진 힐라 (하드)', 3000, 1000, 0], ['듄켈 (하드)', 3000, 1000, 0],
+  ['힐데 (노멀)', 5000, 1200, 10], ['검은 마법사 (하드)', 6000, 1400, 20], ['선택받은 세렌 (노멀)', 6000, 1400, 20], ['최초의 대적자 (이지)', 7000, 2000, 25], ['감시자 칼로스 (이지)', 7000, 2000, 25], ['선택받은 세렌 (하드)', 8000, 2500, 30],
+  ['카링 (이지)', 9000, 3000, 40], ['힐데 (하드)', 9000, 3000, 40], ['벨로나 (이지)', 9000, 3000, 40], ['감시자 칼로스 (노멀)', 10000, 3500, 60], ['최초의 대적자 (노멀)', 12000, 4000, 70], ['힐데 (익스트림)', 13000, 5000, 80], ['스우 (익스트림)', 15000, 5000, 80], ['찬란한 흉성 (노멀)', 15000, 5000, 80]];
+const CG_LV = (() => { const L = [['260레벨', 3000, 3000]];
+  for (let l = 261; l <= 269; l++) L.push([l + '레벨', 300, 300]); for (let l = 270; l <= 274; l++) L.push([l + '레벨', 700, 500]); for (let l = 275; l <= 279; l++) L.push([l + '레벨', 1000, 700]); for (let l = 280; l <= 284; l++) L.push([l + '레벨', 1500, 1000]);
+  L.push(['285레벨', 2000, 1000], ['285레벨 50%', 1000, 700]); for (let l = 286; l <= 289; l++) L.push([l + '레벨', 1000, 700], [l + '레벨 50%', 1000, 700]);
+  L.push(['290레벨', 2000, 1000]); [20, 40, 60, 80].forEach(p => L.push(['290레벨 ' + p + '%', 600, 400]));
+  [291, 292].forEach(l => { L.push([l + '레벨', 600, 400]); [20, 40, 60, 80].forEach(p => L.push([l + '레벨 ' + p + '%', 600, 400])); });
+  L.push(['293레벨', 600, 400]); [20, 40, 60, 80].forEach(p => L.push(['293레벨 ' + p + '%', 800, 500]));
+  L.push(['294레벨', 800, 500]); [20, 40, 60, 80].forEach(p => L.push(['294레벨 ' + p + '%', 800, 500])); L.push(['295레벨', 1000, 500]); return L; })();
+const CG_MIS = [['어빌리티', '어빌리티 유니크 등급 달성', 100], ['어빌리티', '어빌리티 레전드리 등급 달성', 300], ['어빌리티', '레전드리 어빌리티 획득 (보공·쿨미·패시브+1·벞지·공/마)', 500],
+  ['아케인포스', '아케인심볼 성장 레벨 총합 60', 100], ['아케인포스', '아케인심볼 성장 레벨 총합 80', 300], ['아케인포스', '아케인심볼 성장 레벨 총합 100', 500], ['아케인포스', '아케인심볼 성장 레벨 총합 120', 1000],
+  ['어센틱포스', '어센틱심볼 성장 레벨 총합 20', 100], ['어센틱포스', '어센틱심볼 성장 레벨 총합 25', 100], ['어센틱포스', '어센틱심볼 성장 레벨 총합 30', 300], ['어센틱포스', '어센틱심볼 성장 레벨 총합 35', 300], ['어센틱포스', '어센틱심볼 성장 레벨 총합 40', 500],
+  ['장비', '잠재능력 레전드리 엠블렘 장착', 1000], ['장비', '잠재능력 레전드리 보조 무기 장착', 1000], ['장비', '에디셔널 유니크 이상 엠블렘 장착', 500], ['장비', '에디셔널 유니크 이상 보조 무기 장착', 500],
+  ['5차 스킬', '직업 코어 2개 이상 30레벨', 100], ['5차 스킬', '직업 코어 4개 이상 30레벨', 300], ['5차 스킬', '강화 코어 2개 이상 60레벨', 100], ['5차 스킬', '강화 코어 4개 이상 60레벨', 300],
+  ['HEXA 스탯', 'HEXA 스탯Ⅰ 활성화', 300], ['HEXA 스탯', 'HEXA 스탯Ⅱ 활성화', 500], ['HEXA 스탯', 'HEXA 스탯Ⅲ 활성화', 500], ['HEXA 스탯', 'HEXA 스탯Ⅳ 활성화', 1000],
+  ['전투력', '전투력 1000만', 100], ['전투력', '전투력 3000만', 300], ['전투력', '전투력 5000만', 300], ['전투력', '전투력 7000만', 500], ['전투력', '전투력 1억', 500], ['전투력', '전투력 1억 5000만', 1000], ['전투력', '전투력 2억', 1000],
+  ['무기 해방', '제네시스 1차 해방', 500], ['무기 해방', '제네시스 2차 해방', 1000]];
+// 등급 기준 [등급, 필요 포인트]
+const CG_GRADE = [['브론즈', 5000], ['실버', 10000], ['골드', 15000], ['플래티넘', 20000], ['에메랄드', 30000], ['사파이어', 40000], ['다이아몬드', 50000], ['마스터', 70000, '힐데 (노멀)'], ['그랜드마스터', 110000, '힐데 (하드)'], ['챌린저', 150000, '힐데 (익스트림)', '월드 순위 조건(챌린저스1·2·3 1000위 / 챌린저스4 51위)은 따로 확인']];
+// 힐데는 더 높은 난이도를 잡아도 낮은 난이도 조건을 채운 것으로 봄
+const CG_UP = { '힐데 (노멀)': ['힐데 (노멀)', '힐데 (하드)', '힐데 (익스트림)'], '힐데 (하드)': ['힐데 (하드)', '힐데 (익스트림)'], '힐데 (익스트림)': ['힐데 (익스트림)'] };
 const COOL_ORDER = {"히어로": "0 2 3", "팔라딘": "0 2", "다크나이트": "2 3 4 5", "아크메이지(불,독)": "2 3 4 5", "아크메이지(썬,콜)": "2", "비숍": "0 2", "보우마스터": "0", "신궁": "0", "패스파인더": "0 2", "나이트로드": "0 2 3", "섀도어": "0 2", "듀얼블레이드": "2 3 4 5", "바이퍼": "0", "캡틴": "0 2", "캐논마스터": "0 2", "소울마스터": "0 2", "미하일": "0 2", "플레임위자드": "2 5", "윈드브레이커": "2 3 5", "나이트워커": "0", "스트라이커": "0 2", "블래스터": "0 2", "배틀메이지": "0 2", "와일드헌터": "2 3 4 5", "메카닉": "2 3 4 5", "제논": "2 3 4 5", "데몬슬레이어": "0 2", "데몬어벤져": "2", "아란": "0", "에반": "2 5", "루미너스": "2 5", "메르세데스": "2", "팬텀": "2 3 4 5", "은월": "2", "카이저": "0 2", "카인": "0 2", "카데나": "2 3 4 5", "엔젤릭버스터": "0 2", "아델": "0 2", "일리움": "0 2", "칼리": "2 4", "아크": "2", "라라": "0 2", "호영": "0 2", "렌": "2", "제로": "2 3 5", "키네시스": "0 2", "레테": "2 3 5"};
 const COOL_SUB = {};
 const SEED_ALL = [['리스트레인트 링', '4레벨', 'ring-restraint'], ['컨티뉴어스 링', '3레벨', 'ring-continuous']];
@@ -7851,6 +7922,32 @@ class Component extends DCLogic {
       chalPv0: () => this.setState({ chalShot: null }), chalPv1: () => this.setState({ chalShot: this.chalListJobs()[0] || null }),
       chalPv2: () => this.setState({ chalShot: this.chalListJobs()[1] || null }), chalPv3: () => this.setState({ chalShot: this.chalListJobs()[2] || null }), chalRows, chalCats: [...(topN ? [{ title: topT, rows: chalRows.slice(0, topN).map(x => ({ ...x, name: x.name + ' · ' + x.cat })) }] : []), ...gm.values()].map(g => ({ ...g, n: g.rows.length + '개' })), chalDate: D.curDate, chalCount: rows.length };
   }
+  cgVals(on) {
+    const cgTab = { onClick: () => this.switchTab('등급계산'), color: on ? '#fff' : 'oklch(0.55 0.2 25)', weight: 800, border: on ? 'oklch(0.42 0.09 262)' : '#e3e3e0', bg: on ? 'oklch(0.42 0.09 262)' : '#fff' };
+    if (!on) return { cgTab };
+    const C = this.state.cg || (() => { try { return JSON.parse(localStorage.getItem(KEY + ':chalGrade') || 'null'); } catch (e) { return null; } })() || { lv: -1, boss: {}, mis: {}, wk: 0 };
+    const put = o => { const n = { ...C, ...o }; try { localStorage.setItem(KEY + ':chalGrade', JSON.stringify(n)); } catch (e) {} this.setState({ cg: n }); };
+    const f = n => Number(n || 0).toLocaleString();
+    const lv = Number(C.lv), lvs = CG_LV.slice(0, lv + 1), ptLv = lvs.reduce((a, x) => a + x[1], 0), coinLv = lvs.reduce((a, x) => a + x[2], 0);
+    const bs = CG_BOSS.filter(b => C.boss && C.boss[b[0]]), ptBoss = bs.reduce((a, b) => a + b[1], 0), coinBoss = bs.reduce((a, b) => a + b[2], 0), hi = bs.reduce((a, b) => a + b[3], 0);
+    const coinMis = CG_MIS.filter(m => C.mis && C.mis[m[1]]).reduce((a, m) => a + m[2], 0), wk = Math.max(0, Number(C.wk) || 0), coinWk = wk * 1500;
+    const pt = ptLv + ptBoss, ck = on2 => ({ ck: on2 ? 'oklch(0.48 0.17 255)' : '#c9cbd0', ckBg: on2 ? 'oklch(0.48 0.17 255)' : '#fff', mark: on2 ? '✓' : '', bg: on2 ? 'oklch(0.97 0.02 255)' : '#fff', bd: on2 ? 'oklch(0.8 0.08 255)' : '#ececea' });
+    let grade = '기준 미입력', gsub = '등급 기준을 알려주시면 표시돼요';
+    if (CG_GRADE.length) { const G = CG_GRADE.slice().sort((a, b) => a[1] - b[1]), bossOk = g => !g[2] || (CG_UP[g[2]] || [g[2]]).some(n => C.boss && C.boss[n]);
+      let cur = null, nx = null; for (const g of G) { if (pt >= g[1] && bossOk(g)) cur = g; else { nx = g; break; } }
+      grade = cur ? cur[0] : '없음';
+      if (!nx) gsub = cur && cur[3] ? cur[3] : '최고 등급';
+      else { const need = []; if (pt < nx[1]) need.push(f(nx[1] - pt) + 'P'); if (!bossOk(nx)) need.push(nx[2] + ' 격파'); gsub = nx[0] + '까지 ' + need.join(' + ') + (nx[3] ? ' · ' + nx[3] : ''); } }
+    return { cgTab, cgPt: f(pt), cgPtLv: f(ptLv), cgPtBoss: f(ptBoss), cgCoin: f(coinLv + coinBoss + coinMis + coinWk), cgCoinLv: f(coinLv), cgCoinBoss: f(coinBoss), cgCoinMis: f(coinMis), cgCoinWk: f(coinWk), cgHi: f(hi),
+      cgGrade: grade, cgGradeSub: gsub, cgLv: String(lv),
+      cgLvOpts: [{ v: '-1', t: '260 미만' }].concat(CG_LV.map((x, i) => ({ v: String(i), t: x[0] + ' 달성' }))),
+      cgSetLv: e => put({ lv: Number(e.target.value) }), cgWk: String(wk), cgSetWk: e => put({ wk: Math.max(0, Math.min(20, Number(e.target.value) || 0)) }),
+      cgBoss: CG_BOSS.map(b => { const o = !!(C.boss && C.boss[b[0]]); return { name: b[0], pt: f(b[1]), coin: f(b[2]), hi: b[3] ? String(b[3]) : '', ...ck(o), onClick: () => put({ boss: { ...(C.boss || {}), [b[0]]: !o } }) }; }),
+      cgMis: CG_MIS.map(m => { const o = !!(C.mis && C.mis[m[1]]); return { cat: m[0], name: m[1], coin: f(m[2]), ...ck(o), onClick: () => put({ mis: { ...(C.mis || {}), [m[1]]: !o } }) }; }),
+      cgMisOpen: !!C.misOpen, cgMisArrow: C.misOpen ? '▼' : '▶', cgMisToggle: () => put({ misOpen: !C.misOpen }),
+      cgMisSum: CG_MIS.filter(m => C.mis && C.mis[m[1]]).length + '/' + CG_MIS.length + '개 · ' + f(coinMis) + '코인',
+      cgBossClear: () => put({ boss: {} }), cgMisClear: () => put({ mis: {} }) };
+  }
   reviewVals(on) {
     const reviewTab = { onClick: () => this.switchTab('검토'), color: on ? '#fff' : 'oklch(0.55 0.2 25)', weight: 800, border: on ? 'oklch(0.42 0.09 262)' : '#e3e3e0', bg: on ? 'oklch(0.42 0.09 262)' : '#fff' };
     if (!on) return { reviewTab, reviewRows: [], reviewEmpty: false };
@@ -7894,7 +7991,7 @@ class Component extends DCLogic {
     return out;
   }
   switchTab(tab) {
-    if (tab !== '문의' && tab !== '방문자' && tab !== '검토' && tab !== '챌린저스') { try { localStorage.setItem(KEY + ':tab', tab); } catch (e) {} }
+    if (tab !== '문의' && tab !== '방문자' && tab !== '검토' && tab !== '챌린저스' && tab !== '등급계산') { try { localStorage.setItem(KEY + ':tab', tab); } catch (e) {} }
     this.setState({ tab, selected: null });
     window.scrollTo(0, 0);
     if (tab === '방문자') this.loadStats();
@@ -8301,15 +8398,17 @@ class Component extends DCLogic {
     const isMeso = this.state.tab === '메소';
     const isReview = this.state.tab === '검토' && admin;
     const isChal = this.state.tab === '챌린저스' && admin;
-    const tab = (isContact || isPop || isSunday || isLiveTab || isMeso || this.state.tab === '방문자' || this.state.tab === '검토' || this.state.tab === '챌린저스' || HIDDEN_TABS.includes(this.state.tab)) ? REF : this.state.tab;
+    const isCg = this.state.tab === '등급계산' && admin;
+    const tab = (isContact || isPop || isSunday || isLiveTab || isMeso || this.state.tab === '방문자' || this.state.tab === '검토' || this.state.tab === '챌린저스' || this.state.tab === '등급계산' || HIDDEN_TABS.includes(this.state.tab)) ? REF : this.state.tab;
     const data = all[tab] && { ...all[tab], items: all[tab].items.filter(it => !it.hidden) };
     const contact = this.state.contact || {};
     const cType = contact.type || '버그';
     const setC = (k, v) => this.setState(s => ({ contact: { ...(s.contact || {}), [k]: v }, contactError: '' }));
     const contactVals = {
-      isContact, isData: !isContact && !isStats && !isPop && !isSunday && !isLiveTab && !isMeso && !isReview && !isChal,
+      isContact, isData: !isContact && !isStats && !isPop && !isSunday && !isLiveTab && !isMeso && !isReview && !isChal && !isCg,
       isReview, ...this.reviewVals(isReview),
       isChal, ...this.chalVals(isChal),
+      isCg, ...this.cgVals(isCg),
       isSunday,
       ...(() => {
         const adm = !!this.state.admin, AREAS = adm ? ['옥션', '사냥', '육성', '강화', '나의매애기', '편집'] : ['옥션', '사냥', '육성', '강화'];
@@ -8746,7 +8845,7 @@ class Component extends DCLogic {
           ...(() => {
             const t = this.state.tab, ar = this._area || '옥션';
             const emptyData = ar === '옥션' && !['메소', '인구수', '썬데이', '방송', '문의'].includes(t) && !(data && data.items.length);
-            const ok = ar !== '사냥' && ar !== '편집' && ar !== '나의매애기' && !['방송', '문의', '방문자', '검토', '챌린저스'].includes(t) && !emptyData && (ar !== '육성' || (() => { const ls = k => { try { return localStorage.getItem(KEY + ':' + k); } catch (e) { return null; } };
+            const ok = ar !== '사냥' && ar !== '편집' && ar !== '나의매애기' && !['방송', '문의', '방문자', '검토', '챌린저스', '등급계산'].includes(t) && !emptyData && (ar !== '육성' || (() => { const ls = k => { try { return localStorage.getItem(KEY + ':' + k); } catch (e) { return null; } };
               let gt = this.state.growTab || PATH_GROW || ls('growTab'); if (!['직업가이드', '환산별템세팅', '유니온챔피언'].includes(gt)) gt = '직업가이드';
               if (gt !== '직업가이드') return true;
               const jb = this.state.job || ls('job'); return AD_GUIDE_JOBS.includes(jb); })());
@@ -8755,7 +8854,7 @@ class Component extends DCLogic {
             if (ar === '옥션' && t === '메소') note = ['메소 시세는 메이플포인트로 메소를 살 때의 가격 흐름을 기록한 것입니다. 그래프는 주 단위 기록이며, 기간 최고·평균·최저 가격과 현재 시세를 함께 보여줍니다.', '오른쪽 \'변동 TOP 10\'은 옥션 전체 아이템 중 지난주보다 가격이 가장 크게 오르거나 내린 10개입니다. 누르면 그 아이템이 있는 탭으로 이동합니다.', '시세는 매주 운영자가 게임 안에서 직접 확인해 기록하며, 실제 거래 가격과 조금 다를 수 있습니다.'];
             else if (ar === '옥션' && t === '인구수') note = ['월드 인구수는 넥슨 Open API의 공개 랭킹 정보를 바탕으로, 최근 접속한 캐릭터를 월드별로 세어 주마다 기록한 값입니다.', '표의 비율은 전체 활동 캐릭터 중 해당 월드가 차지하는 몫이고, 그래프는 기록이 있는 모든 주의 증감을 보여줍니다. 에오스·핼리오스는 따로 구분해 맨 아래에 표시합니다.', '부캐릭터와 휴면 계정은 일부만 포함되므로 실제 유저 수가 아니라 월드 간 흐름을 비교하는 용도로 봐 주세요.'];
             else if (ar === '옥션' && t === '썬데이') note = ['썬데이 메이플은 매주 일요일에 열리는 혜택 이벤트입니다. 메이플스토리 공식 공지에서 이번 주 혜택 이미지를 자동으로 받아와 보여줍니다.', '공지가 올라오는 금요일부터 일요일까지는 첫 화면 위쪽에도 표시됩니다.'];
-            else if (ar === '옥션' && data && data.items.length && !['방송', '문의', '방문자', '검토', '챌린저스'].includes(t)) note = [
+            else if (ar === '옥션' && data && data.items.length && !['방송', '문의', '방문자', '검토', '챌린저스', '등급계산'].includes(t)) note = [
               '\'' + (TAB_LABEL[t] || t) + '\' 탭은 ' + (DESC[t] || t + ' 분류 아이템') + '의 경매장 가격을 매주 같은 조건으로 기록한 표입니다. 각 줄에는 최근 4주 가격과 지난주 대비 등락폭이 나옵니다.',
               '빨간색은 가격이 오른 것, 파란색은 내린 것입니다. 오른쪽 막대그래프는 같은 묶음 안에서 아이템끼리 가격을 비교한 것으로, 막대가 길수록 비쌉니다. 스탯 버튼이 있는 묶음은 STR·DEX·INT·LUK별 가격을 따로 볼 수 있습니다.',
               '가격은 전서버 기준으로 운영자가 게임 안 경매장에서 직접 확인한 최저가 근처 값이며, 매물 상황에 따라 실제 가격과 차이가 있을 수 있습니다. 같은 내용은 매주 유튜브 시세 영상으로도 정리합니다.'];
@@ -8837,7 +8936,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 262,
+      isAdmin: admin, appVer: 263,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
