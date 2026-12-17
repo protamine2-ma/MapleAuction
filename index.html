@@ -6066,7 +6066,7 @@ class Component extends DCLogic {
               .map((g, k) => ({ n: k + 1, short: sh(g.core), lv: g.from === g.to ? g.to : (g.from - 1) + '→' + g.to, tip: g.core + ' ' + (g.from === g.to ? g.to + '레벨' : (g.from - 1) + '→' + g.to + '레벨'), bg: pal[ci[g.core] ?? 0] })) } }; })(),
         hasHxs: s.title === '헥사스탯',
         hxsSets: s.title === '헥사스탯' ? (HEXASTAT[job] || HEXASTAT['아델']).map(h => ({ name: h.name, cores: h.cores.map((c, k) => ({ n: k + 1, lines: c.map((v, m) => ({ label: m ? '에디셔널' + m : '메인', v: ({ '공/마': '공격력/마력', '크뎀': '크리티컬 데미지', '보공': '보스 몬스터 공격 시 데미지' })[v] || v })) })) })) : [],
-        hasHexa: s.title === '헥사스킬' && !!HEXA[job], hexaImgs: s.title === '헥사스킬' && HEXA[job] ? HEXA[job].map((src, k) => { const hm = HEXAMARK[src], hd = this.loadPetBuff(job, 'hexaicon'), hn = HEXANAME[src] || (hd && hd.names && hd.img === src ? { w: hd.w, x0: hd.x0, step: hd.step, n: hd.names } : null); return { src, hasNames: !!hn, names: hn ? hn.n.map((t, q) => ({ t, l: ((hn.x0 + hn.step * q) / hn.w * 100) + '%' })) : [], alt: '헥사스킬 강화 순서 ' + (k + 1), marks: hm ? hm.m.map(([t, x, y], q) => { const key = src + q, on = this.state.hxTip === key;
+        hasHexa: s.title === '헥사스킬' && !!HEXA[job], hexaImgs: s.title === '헥사스킬' && HEXA[job] ? HEXA[job].map((src, k) => { const hm = HEXAMARK[src], hd = this.loadPetBuff(job, 'hexaicon'), hn = HEXANAME[src] || (hd && hd.names && hd.img === src ? { w: hd.w, x0: hd.x0, step: hd.step, n: hd.names } : null); return { src, hasNames: !!hn, names: hn ? hn.n.map((t, q) => ({ t: String(t).replace(/^솔 헤카테\s*:.*$/, '솔 헤카테'), l: ((hn.x0 + hn.step * q) / hn.w * 100) + '%' })) : [], alt: '헥사스킬 강화 순서 ' + (k + 1), marks: hm ? hm.m.map(([t, x, y], q) => { const key = src + q, on = this.state.hxTip === key;
             const px = x / hm.w; return { l: (px * 100) + '%', t: (y / hm.h * 100) + '%', tl: px < 0.2 ? '-8px' : px > 0.8 ? 'auto' : '50%', tr: px > 0.8 ? '-8px' : 'auto', tx: px < 0.2 || px > 0.8 ? 'none' : 'translateX(-50%)', tip: t === '!' ? '편의성때문에 우선개방 추천' : '해당 레벨까지 연속 강화', show: on,
               onEnter: () => this.setState({ hxTip: key }), onLeave: () => this.setState(st => st.hxTip === key ? { hxTip: null } : null) }; }) : [] }; }) : [],
         hasHs: s.title === '하이퍼스탯' && !!HYPERSTAT[job],
@@ -8464,7 +8464,9 @@ class Component extends DCLogic {
             const BYJOB = {};
             Object.entries(PJ).forEach(([k, s]) => s.split(' ').forEach(j => { const p = PG[k]; BYJOB[j] = { note: p.note, sets: [{ title: '챌린저스 서버용', wt: p.e, rq: { '크리티컬 확률': p.re } }, { title: '일반서버용', wt: p.e, rq: { '크리티컬 확률': p.rn } }, { title: '보스용', wt: p.b, rq: { '크리티컬 확률': p.rb } },
               { title: '어센틱 4 · 경험치 4레벨 (일반서버용)', wt: { ...p.e, '획득 경험치': 150, '획득 경험치:max': 4, '어센틱 포스': 150, '어센틱 포스:max': 4 }, rq: { '크리티컬 확률': p.rn } }] }; }));
-            const byAutoHist = (wt, rq, tot) => { const lv = BYS.map(() => 0), hs = []; let lf = tot;
+            // pre: 먼저 순서대로 찍을 것 [[이름, 목표 레벨], ...] (예: 1주차 몬파 4 → 2주차 아케인 4)
+            const byAutoHist = (wt, rq, tot, pre) => { const lv = BYS.map(() => 0), hs = []; let lf = tot;
+              (pre || []).forEach(([nm, to]) => { const i = BYS.findIndex(x => x[0] === nm); if (i < 0) return; while (lv[i] < Math.min(6, to) && BYC[lv[i]] <= lf) { lf -= BYC[lv[i]]; lv[i]++; hs.push(i); } });
               BYS.forEach(([nm], i) => { const need = Math.min(6, Number(rq[nm]) || 0); while (lv[i] < need && BYC[lv[i]] <= lf) { lf -= BYC[lv[i]]; lv[i]++; hs.push(i); } });
               for (;;) { let b = -1, be = 0; BYS.forEach(([nm], i) => { const mx = wt[nm + ':max']; if (lv[i] >= (mx === '' || mx == null ? 6 : Number(mx))) return; const c = BYC[lv[i]], w = Number(wt[nm]) || 0; if (c > lf || w <= 0) return; if (w / c > be) { be = w / c; b = i; } }); if (b < 0) break; lf -= BYC[lv[b]]; lv[b]++; hs.push(b); }
               return { hs, lv, used: tot - lf }; };
@@ -8476,8 +8478,10 @@ class Component extends DCLogic {
             gv.byJobBoxTitle = byTrain ? '대추야자 드링크 추천' : '선인장 드링크 추천';
             if (byTrain) { const tot = 25 * byWN;
               Object.assign(gv, { byJobTot: tot, byJobNote: '대추야자 드링크',
-                byJobSets: [{ title: '몬파 우선', wt: { '몬스터파크': '3000', '그란디스 일퀘': '30', '아케인 일퀘': '100', '솔 에르다': '5', '유니온 코인': '1', '몬스터 컬렉션': '2' } },
-                  { title: '균등', wt: { '몬스터파크': '4000', '그란디스 일퀘': '300', '아케인 일퀘': '1300', '솔 에르다': '20', '유니온 코인': '1', '몬스터 컬렉션': '2' } }].map(s => { const r = byAutoHist(s.wt, {}, tot); return { title: s.title, used: r.used, weeks: weeksOf(r.hs, 25) }; }) }); }
+                byJobSets: [{ title: '몬파4 아케인4', pre: [['몬스터파크', 4], ['아케인 일퀘', 4]], wt: { '몬스터파크': '500', '그란디스 일퀘': '100', '솔 에르다': '20', '몬스터 컬렉션': '1', '아케인 일퀘:max': 4 } },
+                  { title: '444', pre: [['몬스터파크', 4], ['아케인 일퀘', 4], ['그란디스 일퀘', 4]], wt: { '몬스터파크': '500', '아케인 일퀘': '100', '그란디스 일퀘': '80', '솔 에르다': '20', '몬스터 컬렉션': '1' } },
+                  { title: '몬파 우선', wt: { '몬스터파크': '3000', '그란디스 일퀘': '30', '아케인 일퀘': '100', '솔 에르다': '5', '유니온 코인': '1', '몬스터 컬렉션': '2' } },
+                  { title: '균등', wt: { '몬스터파크': '4000', '그란디스 일퀘': '300', '아케인 일퀘': '1300', '솔 에르다': '20', '유니온 코인': '1', '몬스터 컬렉션': '2' } }].map(s => { const r = byAutoHist(s.wt, {}, tot, s.pre); return { title: s.title, used: r.used, weeks: weeksOf(r.hs, 25) }; }) }); }
             if (g === '보약' && !this._charPre) { this._charPre = Object.values(HEXA).map(([h]) => { const s = h.replace(/^img\/hexa-|\.png$/g, ''), im = new Image();
               im.src = 'img/char-' + s + ('angelicbuster blaster cadena darkknight demonavenger demonslayer dualblade flamewizard kaiser lara mechanic mihile pathfinder shadower soulmaster striker viper xenon'.split(' ').includes(s) ? '.webp' : '.png'); return im; }); }
             gv.byH1Img = byT === '직업' && bjD && (() => { const h = (HEXA[bjName] || [])[0]; if (!h) return ''; const s = h.replace(/^img\/hexa-|\.png$/g, '');
@@ -8817,7 +8821,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 257,
+      isAdmin: admin, appVer: 259,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
