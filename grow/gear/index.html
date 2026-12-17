@@ -1832,7 +1832,7 @@ main[data-dk="1"] [data-m="rng"] > span:nth-child(3){color:#8d8c88!important;}
   </sc-if>
   <sc-if value="{{ byJobHas }}" hint-placeholder-val="{{ false }}">
     <div data-byjob="1" style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;width:fit-content;max-width:100%;margin:0 auto;box-sizing:border-box;">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div data-byhead="1" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <span style="font-size:22px;font-weight:800;color:#2a2b2f;">{{ byJobBoxTitle }}</span>
         <span style="display:flex;align-items:center;gap:10px;"><span style="font-size:14px;color:#6a6c71;">8주 · 총 {{ byJobTot }}포인트 · {{ byJobNote }}</span>
         <button data-noshot="1" onClick="{{ byJobSave }}" style="padding:4px 10px;border:1px solid oklch(0.8 0.06 255);border-radius:6px;background:#fff;color:oklch(0.48 0.17 255);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;">{{ byJobSaveLabel }}</button>
@@ -5657,7 +5657,7 @@ class Component extends DCLogic {
       this.setState({ mmBusy: false, mmUsed: d.prompt || '', mmOut: d.image ? 'data:image/png;base64,' + d.image : '', mmMsg: (d.image ? '완료!' : (d.error || '오류가 났어요 (' + r.status + ')')) + (d.note ? ' · ' + d.note : '') });
     } catch (e) { this.setState({ mmBusy: false, mmMsg: '서버에 연결하지 못했어요. Worker 주소를 확인해 주세요.' }); }
   }
-  async byJobShot() {
+  async byJobShot(headJob) {
     if (!window.htmlToImage) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     if (!this._fontCssBy) { try { const base = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-';
       const parts = await Promise.all([[400, 'Regular'], [600, 'SemiBold'], [700, 'Bold'], [800, 'ExtraBold']].map(async ([w, n]) => { const b = await (await fetch(base + n + '.woff2')).blob(); const u = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); return "@font-face{font-family:'Pretendard';font-weight:" + w + ";src:url(" + u + ") format('woff2');}"; }));
@@ -5668,15 +5668,31 @@ class Component extends DCLogic {
     if (gs) { gs.style.display = 'grid'; gs.style.gridTemplateColumns = 'repeat(2, auto)'; gs.style.gap = '18px 24px'; el.style.width = 'max-content'; el.style.maxWidth = 'none'; }
     // 이번 주 빨간 테두리는 이미지에서 빼기
     const trs = [...el.querySelectorAll('tr')], tro = trs.map(t => t.style.outline); trs.forEach(t => { t.style.outline = 'none'; });
+    // 맨 위 제목 줄(○○ 드링크 추천 · 8주 · 총 200포인트)은 빼고, 표를 위로 올린 뒤 아래에 여백
+    const hd = el.querySelector('[data-byhead]'), hdo = hd ? hd.style.display : '', opb = el.style.paddingBottom; if (hd) hd.style.display = 'none';
     await new Promise(r => setTimeout(r, 60));
     const c = await window.htmlToImage.toCanvas(el, { pixelRatio: 2, cacheBust: true, backgroundColor: '#ffffff', fontEmbedCSS: this._fontCssBy || undefined, filter: n => !(n.dataset && n.dataset.noshot) });
     if (gs) { gs.setAttribute('style', old); el.style.width = ow; el.style.maxWidth = om; }
     trs.forEach((t, k) => { t.style.outline = tro[k]; });
-    return await new Promise(r => c.toBlob(r, 'image/png'));
+    if (hd) hd.style.display = hdo; el.style.paddingBottom = opb;
+    // 유튜브 크기 1920×1080에 맞춤: 표를 위쪽 가운데에 두고 아래는 흰 여백
+    const Y = document.createElement('canvas'); Y.width = 1920; Y.height = 1080; const yc = Y.getContext('2d'); yc.fillStyle = '#ffffff'; yc.fillRect(0, 0, 1920, 1080);
+    // 직업별 이미지는 맨 위에 직업 이미지 + 직업명
+    let top = 24;
+    if (headJob) { const hx = (HEXA[headJob] || [])[0], slug = hx ? hx.replace(/^img\/hexa-|\.png$/g, '') : '';
+      const ci = slug ? await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'img/char-' + slug + ('angelicbuster blaster cadena darkknight demonavenger demonslayer dualblade flamewizard kaiser lara mechanic mihile pathfinder shadower soulmaster striker viper xenon'.split(' ').includes(slug) ? '.webp' : '.png'); }) : null;
+      const HH = 120; try { await document.fonts.load('900 64px Pretendard', headJob); } catch (e) {}
+      yc.font = '900 64px Pretendard, sans-serif'; const tw = yc.measureText(headJob).width, iw = ci ? Math.round(ci.naturalWidth * HH / ci.naturalHeight) : 0, gap = ci ? 20 : 0, x0 = Math.round((1920 - (iw + gap + tw)) / 2);
+      if (ci) yc.drawImage(ci, x0, 44, iw, HH);
+      yc.fillStyle = '#2a2b2f'; yc.textBaseline = 'middle'; yc.fillText(headJob, x0 + iw + gap, 44 + HH / 2 + 2);
+      top = 44 + HH + 18; }
+    const pad = 24, sc = Math.min((1920 - pad * 2) / c.width, (1080 - top - 140) / c.height), dw = Math.round(c.width * sc), dh = Math.round(c.height * sc);
+    yc.imageSmoothingQuality = 'high'; yc.drawImage(c, Math.round((1920 - dw) / 2), top, dw, dh);
+    return await new Promise(r => Y.toBlob(r, 'image/png'));
   }
-  async byJobSave(job) {
+  async byJobSave(job, headJob) {
     if (this._byJobBusy) return; this._byJobBusy = '저장 중…'; this.forceUpdate();
-    try { const b = await this.byJobShot(); if (b) { const a = document.createElement('a'); a.download = String(job).replace(/[\\/:*?"<>|\s]+/g, '_') + '_보약.png'; a.href = URL.createObjectURL(b); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); } }
+    try { const b = await this.byJobShot(headJob); if (b) { const a = document.createElement('a'); a.download = String(job).replace(/[\\/:*?"<>|\s]+/g, '_') + '_보약.png'; a.href = URL.createObjectURL(b); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); } }
     catch (e) { alert('이미지 저장에 실패했어요.'); }
     this._byJobBusy = false; this.forceUpdate();
   }
@@ -5685,7 +5701,7 @@ class Component extends DCLogic {
     try {
       for (let i = 0; i < jobs.length; i++) { const j = jobs[i]; this._byJobBusy = '저장 중 ' + (i + 1) + '/' + jobs.length;
         this.setState({ byJob: j }); await new Promise(r => setTimeout(r, 500));
-        const b = await this.byJobShot(); if (b) files.push([j.replace(/[\\/:*?"<>|\s]+/g, '_') + '_보약.png', b]); }
+        const b = await this.byJobShot(j); if (b) files.push([j.replace(/[\\/:*?"<>|\s]+/g, '_') + '_보약.png', b]); }
       if (!window.JSZip) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
       const z = new window.JSZip(); files.forEach(([n, b]) => z.file(n, b));
       const zb = await z.generateAsync({ type: 'blob' }), a = document.createElement('a'); a.download = '보약_전체직업.zip'; a.href = URL.createObjectURL(zb); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -8463,8 +8479,8 @@ class Component extends DCLogic {
               c2: '히어로 아크메이지(썬,콜) 듀얼블레이드 듀얼블레이더 나이트워커 스트라이커 데몬슬레이어 데몬어벤져 루미너스 은월 칼리 미하일',
               bow: '보우마스터 신궁 패스파인더 윈드브레이커 와일드헌터 메르세데스 카인', ab: '엔젤릭버스터', kai: '카이저' };
             const BYJOB = {};
-            Object.entries(PJ).forEach(([k, s]) => s.split(' ').forEach(j => { const p = PG[k]; BYJOB[j] = { note: p.note, sets: [{ title: '챌린저스 서버용', wt: p.e, rq: { '크리티컬 확률': p.re } }, { title: '일반서버용', wt: p.e, rq: { '크리티컬 확률': p.rn } }, { title: '보스용', wt: p.b, rq: { '크리티컬 확률': p.rb } },
-              { title: '어센틱 4 · 경험치 4레벨 (일반서버용)', wt: { ...p.e, '획득 경험치': 150, '획득 경험치:max': 4, '어센틱 포스': 150, '어센틱 포스:max': 4 }, rq: { '크리티컬 확률': p.rn } }] }; }));
+            Object.entries(PJ).forEach(([k, s]) => s.split(' ').forEach(j => { const p = PG[k]; BYJOB[j] = { note: p.note, sets: [{ title: '챌린저스 경험치4렙ver', wt: p.e, rq: { '크리티컬 확률': p.re } }, { title: '일반서버ver', wt: p.e, rq: { '크리티컬 확률': p.rn } }, { title: '챌린저스 보스ver', wt: p.b, rq: { '크리티컬 확률': p.rb } },
+              { title: '어센틱 4 · 경험치 4레벨 (일반서버ver)', wt: { ...p.e, '획득 경험치': 150, '획득 경험치:max': 4, '어센틱 포스': 150, '어센틱 포스:max': 4 }, rq: { '크리티컬 확률': p.rn } }] }; }));
             // pre: 먼저 순서대로 찍을 것 [[이름, 목표 레벨], ...] (예: 1주차 몬파 4 → 2주차 아케인 4)
             const byAutoHist = (wt, rq, tot, pre) => { const lv = BYS.map(() => 0), hs = []; let lf = tot;
               (pre || []).forEach(([nm, to]) => { const i = BYS.findIndex(x => x[0] === nm); if (i < 0) return; while (lv[i] < Math.min(6, to) && BYC[lv[i]] <= lf) { lf -= BYC[lv[i]]; lv[i]++; hs.push(i); } });
@@ -8475,7 +8491,7 @@ class Component extends DCLogic {
             if (bjD) { const tot = 25 * byWN;
               Object.assign(gv, { byJobTot: tot, byJobNote: bjD.note,
                 byJobSets: bjD.sets.map(s => { const r = byAutoHist(s.wt, s.rq, tot); return { title: s.title, used: r.used, weeks: weeksOf(r.hs, 25) }; }) }); }
-            gv._bjHas = !!bjD; gv.byJobSave = () => this.byJobSave(bjName || '직업'); gv.byJobSaveLabel = this._byJobBusy ? this._byJobBusy : '이미지 저장'; gv.byJobSaveAll = () => this.byJobSaveAll(JG.flatMap(x => x[1]).filter(j => BYJOB[j])); gv.byJobSaveAllLabel = this._byJobBusy ? this._byJobBusy : '전체 직업 저장';
+            gv._bjHas = !!bjD; gv.byJobSave = () => this.byJobSave(byTrain ? '특수훈련' : (bjName || '직업'), byTrain ? '' : bjName); gv.byJobSaveLabel = this._byJobBusy ? this._byJobBusy : '이미지 저장'; gv.byJobSaveAll = () => this.byJobSaveAll(JG.flatMap(x => x[1]).filter(j => BYJOB[j])); gv.byJobSaveAllLabel = this._byJobBusy ? this._byJobBusy : '전체 직업 저장';
             gv.byJobBoxTitle = byTrain ? '대추야자 드링크 추천' : '선인장 드링크 추천';
             if (byTrain) { const tot = 25 * byWN;
               Object.assign(gv, { byJobTot: tot, byJobNote: '대추야자 드링크',
@@ -8822,7 +8838,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 259,
+      isAdmin: admin, appVer: 260,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
