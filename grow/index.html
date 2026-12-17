@@ -6602,6 +6602,8 @@ class Component extends DCLogic {
       let pmax = -1, prow = 0;
       for (let y = Math.max(0, top - Math.round(bh * 1.8)); y < top; y++) { let n = 0, gap = 0, end = -1; for (let X = Math.max(0, bx0 - 2); X < Math.min(w, bx0 + W * 0.45); X++) { if (pk((y * w + X) * 4)) { if (end < 0 && X > bx0 + 6) break; n++; gap = 0; end = X; } else if (end >= 0 && ++gap > Math.max(8, W * 0.012)) break; } if (n >= minRun) { prow++; pmax = Math.max(pmax, end); } }
       const hasHp = prow >= 3, cand = { top, bot, bx0, bh, pmax, cmax: G.map(r => r.x1).sort((a, b) => a - b)[Math.floor(G.length * 0.75)], hasHp };
+      // 너무 짧은 하늘색 조각(스킬 이펙트·아이콘 등)은 MP 바가 아님: 바 길이가 화면 폭의 6% 미만이면 버림 (HP 바가 위에 없으면 9%)
+      const cw = Math.max(cand.cmax, cand.pmax) - bx0 + 1; if (cw < W * (hasHp ? 0.06 : 0.09)) continue;
       if (!best || (cand.hasHp && !best.hasHp) || (cand.hasHp === best.hasHp && cand.top > best.top)) best = cand;
     }
     if (!best) return null;
@@ -8806,7 +8808,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 254,
+      isAdmin: admin, appVer: 255,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
