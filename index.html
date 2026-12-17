@@ -2972,6 +2972,14 @@ main[data-dk="1"] [data-m="rng"] > span:nth-child(3){color:#8d8c88!important;}
         <span style="font-size:12px;color:#9a9ca1;">고른 단계까지의 레벨 달성 보상을 모두 더해요.</span>
       </section>
       <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+        <span style="font-size:17px;font-weight:800;">등급 기준</span>
+        <div style="display:flex;flex-direction:column;border:1px solid #ececea;border-radius:10px;overflow:hidden;">
+          <sc-for list="{{ cgGrades }}" as="g" hint-placeholder-count="10">
+            <div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid #f0f0ee;background:{{ g.bg }};font-size:14px;"><span style="flex:none;width:96px;font-weight:800;color:{{ g.color }};">{{ g.name }}</span><span style="flex:none;width:84px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#2a2b2f;">{{ g.pt }}</span><span style="flex:1;min-width:0;font-size:12px;color:#6b6d73;">{{ g.cond }}</span><span style="flex:none;font-size:12px;font-weight:800;color:{{ g.color }};">{{ g.mark }}</span></div>
+          </sc-for>
+        </div>
+      </section>
+      <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
         <span style="font-size:17px;font-weight:800;">주간 성장 미션</span>
         <span style="font-size:13px;color:#6b6d73;">레범몬 5,000마리 / 몬파 6회 / 심볼 일퀘 12회 중 하나 · 1주에 코인 1,500개</span>
         <div style="display:flex;align-items:center;gap:8px;"><input type="number" min="0" max="20" value="{{ cgWk }}" onChange="{{ cgSetWk }}" style="width:80px;padding:7px 10px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;"></input><span style="font-size:14px;color:#3a3b3f;">주 완료</span></div>
@@ -7943,6 +7951,8 @@ class Component extends DCLogic {
       cgSetLv: e => put({ lv: Number(e.target.value) }), cgWk: String(wk), cgSetWk: e => put({ wk: Math.max(0, Math.min(20, Number(e.target.value) || 0)) }),
       cgBoss: CG_BOSS.map(b => { const o = !!(C.boss && C.boss[b[0]]); return { name: b[0], pt: f(b[1]), coin: f(b[2]), hi: b[3] ? String(b[3]) : '', ...ck(o), onClick: () => put({ boss: { ...(C.boss || {}), [b[0]]: !o } }) }; }),
       cgMis: CG_MIS.map(m => { const o = !!(C.mis && C.mis[m[1]]); return { cat: m[0], name: m[1], coin: f(m[2]), ...ck(o), onClick: () => put({ mis: { ...(C.mis || {}), [m[1]]: !o } }) }; }),
+      cgGrades: CG_GRADE.map(g => { const isCur = grade === g[0], ok = pt >= g[1] && (!g[2] || (CG_UP[g[2]] || [g[2]]).some(n => C.boss && C.boss[n]));
+        return { name: g[0], pt: f(g[1]) + 'P', cond: [g[2] ? g[2] + ' 격파' : '', g[3] ? '월드 순위 조건 따로' : ''].filter(Boolean).join(' · '), bg: isCur ? 'oklch(0.95 0.04 255)' : '#fff', color: isCur ? 'oklch(0.45 0.17 255)' : ok ? '#2a2b2f' : '#9a9ca1', mark: isCur ? '현재' : ok ? '달성' : '' }; }),
       cgMisOpen: !!C.misOpen, cgMisArrow: C.misOpen ? '▼' : '▶', cgMisToggle: () => put({ misOpen: !C.misOpen }),
       cgMisSum: CG_MIS.filter(m => C.mis && C.mis[m[1]]).length + '/' + CG_MIS.length + '개 · ' + f(coinMis) + '코인',
       cgBossClear: () => put({ boss: {} }), cgMisClear: () => put({ mis: {} }) };
@@ -8935,7 +8945,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 263,
+      isAdmin: admin, appVer: 264,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
