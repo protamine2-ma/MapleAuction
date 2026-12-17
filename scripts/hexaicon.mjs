@@ -56,7 +56,8 @@ for (const c of [...new Set([CLASS, '영웅-' + JOB, '마법사-' + JOB, JOB + '
     const id = await api('/id', { character_name: x.character_name }); if (!id || !id.ocid) continue;
     const b = await api('/character/basic', { ocid: id.ocid }); if (!b || !JOBS.includes(b.character_class)) continue;
     got++; console.log(`확인: ${x.character_name} (${b.character_class}, 랭킹 직업명 ${c})`);
-    for (const g of ['6', '5']) { const s = await api('/character/skill', { ocid: id.ocid, character_skill_grade: g }); ((s && s.character_skill) || []).forEach(k => { if (k.skill_icon && !icons[k.skill_name] && !/HEXA 스탯|솔 에르다/.test(k.skill_name)) icons[k.skill_name] = k.skill_icon; }); }
+    // 6차 스킬만 사용 (5차까지 섞으면 비슷한 아이콘의 다른 스킬 이름이 잘못 붙음)
+    const s6 = await api('/character/skill', { ocid: id.ocid, character_skill_grade: '6' }); ((s6 && s6.character_skill) || []).forEach(k => { if (k.skill_icon && !icons[k.skill_name] && !/HEXA 스탯|솔 에르다/.test(k.skill_name)) icons[k.skill_name] = k.skill_icon; });
   }
 }
 if (!got) { console.log(JOB + ' 캐릭터를 못 찾았어요'); process.exit(1); }
@@ -66,23 +67,24 @@ for (const [name, url] of Object.entries(icons)) { try { const r = await fetch(u
 
 const im = png(fs.readFileSync(IMG));
 const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= im.w || y >= im.h) return null; const o = (y * im.w + x) * 4; return [im.d[o], im.d[o + 1], im.d[o + 2]]; };
+// 아이콘 왼쪽 위 70%만 비교(오른쪽 아래 레벨 숫자, 오른쪽 위 + 표시 피함). 투명한 부분이 많은 아이콘이
+// 적은 픽셀만 맞춰서 1등 되는 문제(예: 전부 '솔 헤카테')를 막으려고 비교한 픽셀 비율이 낮으면 벌점.
 function score(t, cx, cy, sc) {
-  let s = 0, n = 0;
-  for (let y = 0; y < t.h * 0.7; y++) for (let x = 0; x < t.w; x++) {
-    const o = (y * t.w + x) * 4; if (t.d[o + 3] < 200) continue;
+  let s = 0, n = 0, all = 0;
+  for (let y = 0; y < t.h * 0.7; y++) for (let x = 0; x < t.w * 0.75; x++) {
+    all++; const o = (y * t.w + x) * 4; if (t.d[o + 3] < 200) continue;
     const q = px(cx + (x - t.w / 2) * sc, cy + (y - t.h / 2) * sc); if (!q) return 1e9;
     s += Math.abs(q[0] - t.d[o]) + Math.abs(q[1] - t.d[o + 1]) + Math.abs(q[2] - t.d[o + 2]); n++;
   }
-  return n > 50 ? s / n : 1e9;
+  return n > 50 ? s / n + 300 * (1 - n / all) : 1e9;
 }
 const res = [];
 for (let k = 0; k < COLS; k++) {
   const cx0 = X0 + STEP * k, list = [];
   for (const t of tpl) { let best = 1e9; for (const sc of [1, 1.1, 1.2, 1.3, 1.4]) for (let dy = -12; dy <= 12; dy += 2) for (let dx = -12; dx <= 12; dx += 2) { const v = score(t, cx0 + dx, Y0 + dy, sc); if (v < best) best = v; } list.push([t.name, best]); }
   list.sort((a, b) => a[1] - b[1]);
-  const g = px(cx0 - 18, Y0 - 18), green = g && g[1] > g[0] + 25 && g[1] > g[2] + 10;
   const nm = String(list[0][0]);
-  res.push(/^솔 헤카테/.test(nm) || (green && list[0][1] > 140) ? '솔 헤카테' : nm.replace(/ (VI|강화)$/, ''));
+  res.push(nm.replace(/ (VI|강화)$/, ''));
   console.log(`${k + 1}번: ${list[0][0]} (차이 ${list[0][1].toFixed(0)}) · 2위 ${list[1] ? list[1][0] + ' ' + list[1][1].toFixed(0) : '-'}`);
 }
 console.log('\n맨 윗줄: ' + res.join(' / '));
