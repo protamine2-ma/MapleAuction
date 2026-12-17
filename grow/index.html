@@ -6508,9 +6508,10 @@ class Component extends DCLogic {
     const W = v.videoWidth, H = v.videoHeight;
     let top = 0, gh = H; for (const c of [720, 768, 900, 1050, 1080, 1200, 1440, 1600, 2160]) { const dd = H - c; if (dd >= 0 && dd <= 60 && (gh === H || dd < top)) { top = dd; gh = c; } }
     const us = Math.max(1, gh / 768);
-    const sw = Math.min(W, Math.round(260 * us)), sy = top + Math.round(20 * us), sh = Math.min(H - sy, Math.round(100 * us));
+    const sw = Math.min(W, Math.round(400 * us)), sy = top + Math.round(20 * us), sh = Math.min(H - sy, Math.round(100 * us));
     const ow = Math.round(sw / us), oh = Math.round(sh / us);
-    const cens = [Math.round(gh * 2 / 3), Math.round(gh * 8 / 9)].filter((x, i, A) => A.findIndex(y => Math.abs(y - x) < 20) === i);
+    // 부스터 숫자는 게임 화면 가운데 고정: 4:3(1024×768 등)이면 높이×2/3, 16:9 이상이면 높이×8/9 한 곳만 봄
+    const cens = [Math.round(W / gh < 1.55 ? gh * 2 / 3 : gh * 8 / 9)];
     const scan = (cx) => { const sx = Math.max(0, Math.min(W - sw, Math.round(cx - sw / 2)));
     const c = document.createElement('canvas'); c.width = ow; c.height = oh;
     const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(v, sx, sy, sw, sh, 0, 0, ow, oh);
@@ -6531,13 +6532,16 @@ class Component extends DCLogic {
     // 부스터 숫자는 한 줄에 1~3자리. 이벤트 안내 글(예: 블래스터 충전 560 / 2000)처럼 한 줄에 글자가 많은 줄은 무시
     const tall = comps.filter(o => o.ch >= 16), rowsT = [];
     tall.slice().sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1)).forEach(o => { const cy = (o.y0 + o.y1) / 2, r = rowsT.find(r => Math.abs(r.cy - cy) <= Math.max(r.h, o.ch) / 2); if (r) { r.n.push(o); r.h = Math.max(r.h, o.ch); } else rowsT.push({ cy, h: o.ch, n: [o] }); });
-    rowsT.forEach(r => { r.all = comps.filter(o => o.y0 >= r.cy - r.h / 2 - 2 && o.y1 <= r.cy + r.h / 2 + 2); });
+    rowsT.forEach(r => { r.all = comps.filter(o => o.ch >= r.h * 0.7 && o.y0 >= r.cy - r.h / 2 - 3 && o.y1 <= r.cy + r.h / 2 + 3); });
     const okRows = rowsT.filter(r => r.all.length <= 4).sort((a, b) => b.h - a.h);
     if (okRows.length) { const r = okRows[0];
       for (const o of r.all) for (let t = 0; t < o.pts.length; t++) { const i = o.pts[t] * 4; px++; d[i] = 40; d[i + 1] = 255; d[i + 2] = 110; } }
     return { px, img }; };
     const BB = this._boost || (this._boost = { streak: 0, gone: 0 }); let best = null, bi = 0;
-    cens.forEach(cx => { const r = scan(cx); if (!best || r.px > best.px || (r.px === best.px && cx === BB.cx)) { best = r; bi = cx; } });
+    // 위치가 왔다 갔다 하지 않게: 지금 잡힌 위치를 유지하고, 다른 위치가 3번 연속 더 많이 잡힐 때만 바꿈
+    const rs = cens.map(cx => ({ cx, r: scan(cx) })), cur = BB.cx != null ? rs.find(o => Math.abs(o.cx - BB.cx) < 20) : null, top1 = rs.slice().sort((a, b) => b.r.px - a.r.px)[0];
+    if (cur && cur.r.px > 0 && top1.cx !== cur.cx) { BB.sw = (BB.swCx === top1.cx ? (BB.sw || 0) : 0) + 1; BB.swCx = top1.cx; if (BB.sw >= 3 && top1.r.px > cur.r.px * 1.5) { best = top1.r; bi = top1.cx; BB.sw = 0; } else { best = cur.r; bi = cur.cx; } }
+    else { BB.sw = 0; best = top1.r; bi = top1.cx; }
     if (best.px === 0 && BB.cx != null) { const k = cens.findIndex(x => Math.abs(x - BB.cx) < 20); if (k >= 0) { bi = cens[k]; best = scan(bi); } }
     if (best.px > 0) BB.cx = bi;
     const px = best.px, img = best.img;
@@ -8436,18 +8440,19 @@ class Component extends DCLogic {
             const PW = (buff, ark, aut, mob, cr) => ({ '공격력/마력': 90, '보스 데미지': 220, '방어율 무시': 120, '올스탯': 60, '버프 지속시간': buff, '아케인 포스': ark, '어센틱 포스': aut, '일반몹 데미지': mob, '크리티컬 확률': cr });
             const PE = { '획득 경험치': 120, '획득 경험치:max': 4 }, PB = { '획득 경험치': 10 };
             const PG = {
-              c0: { note: '크확 0렙', e: { ...PW(2, 3, 5, 4, 1), ...PE }, b: { ...PW(2, 3, 5, 4, 1), ...PB }, re: 0, rb: 0 },
-              c1: { note: '크확 0렙', e: { ...PW(2, 3, 5, 4, 1), ...PE }, b: { ...PW(2, 3, 5, 4, 1), ...PB }, re: 0, rb: 0 },
-              c2: { note: '크확 0렙', e: { ...PW(2, 3, 5, 4, 1), ...PE }, b: { ...PW(2, 3, 5, 4, 1), ...PB }, re: 0, rb: 0 },
-              bow: { note: '크확 많이', e: { ...PW(1, 2, 4, 3, 160), ...PE }, b: { ...PW(1, 2, 4, 3, 160), ...PB }, re: 2, rb: 0 },
-              ab: { note: '크확 0렙 · 벞지', e: { ...PW(20, 2, 4, 3, 1), ...PE }, b: { ...PW(20, 2, 4, 3, 1), ...PB }, re: 0, rb: 0 },
-              kai: { note: '크확 0렙 · 벞지', e: { ...PW(20, 3, 5, 4, 1), ...PE }, b: { ...PW(20, 3, 5, 4, 1), ...PB }, re: 0, rb: 0 } };
+              c0: { note: '크확 0렙', e: { ...PW(2, 3, 5, 4, 1), ...PE }, b: { ...PW(2, 3, 5, 4, 1), ...PB }, re: 0, rb: 0, rn: 0 },
+              c1: { note: '크확 0렙 (일반서버 1렙)', e: { ...PW(2, 3, 5, 4, 1), ...PE }, b: { ...PW(2, 3, 5, 4, 1), ...PB }, re: 0, rb: 0, rn: 1 },
+              c2: { note: '크확 0렙 (일반서버 2렙)', e: { ...PW(2, 3, 5, 4, 1), ...PE }, b: { ...PW(2, 3, 5, 4, 1), ...PB }, re: 0, rb: 0, rn: 2 },
+              bow: { note: '크확 많이', e: { ...PW(1, 2, 4, 3, 160), ...PE }, b: { ...PW(1, 2, 4, 3, 160), ...PB }, re: 2, rb: 0, rn: 2 },
+              ab: { note: '크확 0렙 (일반서버 2렙) · 벞지', e: { ...PW(20, 2, 4, 3, 1), ...PE }, b: { ...PW(20, 2, 4, 3, 1), ...PB }, re: 0, rb: 0, rn: 2 },
+              kai: { note: '크확 0렙 · 벞지', e: { ...PW(20, 3, 5, 4, 1), ...PE }, b: { ...PW(20, 3, 5, 4, 1), ...PB }, re: 0, rb: 0, rn: 0 } };
             const PJ = { c0: '다크나이트 비숍 나이트로드 섀도어 바이퍼 캡틴 소울마스터 블래스터 배틀메이지 메카닉 아란 팬텀 카데나 아크 키네시스 렌 호영 제로',
               c1: '레테 팔라딘 아크메이지(불,독) 캐논마스터 캐논슈터 플레임위자드 제논 에반 아델 일리움 라라',
               c2: '히어로 아크메이지(썬,콜) 듀얼블레이드 듀얼블레이더 나이트워커 스트라이커 데몬슬레이어 데몬어벤져 루미너스 은월 칼리 미하일',
               bow: '보우마스터 신궁 패스파인더 윈드브레이커 와일드헌터 메르세데스 카인', ab: '엔젤릭버스터', kai: '카이저' };
             const BYJOB = {};
-            Object.entries(PJ).forEach(([k, s]) => s.split(' ').forEach(j => { const p = PG[k]; BYJOB[j] = { note: p.note, sets: [{ title: '경험치 4레벨용', wt: p.e, rq: { '크리티컬 확률': p.re } }, { title: '보스용', wt: p.b, rq: { '크리티컬 확률': p.rb } }] }; }));
+            Object.entries(PJ).forEach(([k, s]) => s.split(' ').forEach(j => { const p = PG[k]; BYJOB[j] = { note: p.note, sets: [{ title: '챌린저스 서버용', wt: p.e, rq: { '크리티컬 확률': p.re } }, { title: '일반서버용', wt: p.e, rq: { '크리티컬 확률': p.rn } }, { title: '보스용', wt: p.b, rq: { '크리티컬 확률': p.rb } },
+              { title: '어센틱 4 · 경험치 4레벨 (일반서버용)', wt: { ...p.e, '획득 경험치': 150, '획득 경험치:max': 4, '어센틱 포스': 150, '어센틱 포스:max': 4 }, rq: { '크리티컬 확률': p.rn } }] }; }));
             const byAutoHist = (wt, rq, tot) => { const lv = BYS.map(() => 0), hs = []; let lf = tot;
               BYS.forEach(([nm], i) => { const need = Math.min(6, Number(rq[nm]) || 0); while (lv[i] < need && BYC[lv[i]] <= lf) { lf -= BYC[lv[i]]; lv[i]++; hs.push(i); } });
               for (;;) { let b = -1, be = 0; BYS.forEach(([nm], i) => { const mx = wt[nm + ':max']; if (lv[i] >= (mx === '' || mx == null ? 6 : Number(mx))) return; const c = BYC[lv[i]], w = Number(wt[nm]) || 0; if (c > lf || w <= 0) return; if (w / c > be) { be = w / c; b = i; } }); if (b < 0) break; lf -= BYC[lv[b]]; lv[b]++; hs.push(b); }
@@ -8801,7 +8806,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 253,
+      isAdmin: admin, appVer: 254,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
