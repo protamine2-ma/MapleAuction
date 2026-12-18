@@ -6267,6 +6267,12 @@ class Component extends DCLogic {
   baEtc(all) { const z = all['블루아카이브']; if (!z || !z.items || z.etc1) return false;
     const i0 = z.items.findIndex(it => it.name === '블아명찰반지교환권'), i1 = z.items.findIndex(it => it.name === '페로로지라얼장'); if (i0 < 0 || i1 < i0) return false;
     all['블루아카이브'] = { ...z, etc1: true, items: z.items.map((it, i) => i >= i0 && i <= i1 ? { ...it, group: '기타 아이템' } : it) }; return true; }
+  baVol2(all) { const z = all['블루아카이브']; if (!z || !z.items || z.vol2) return false;
+    const N = [['프라나세트', '프라나'], ['히나세트', '히나'], ['아리스세트(Vol.2)', '아리스2'], ['히후미세트', '히후미'], ['코하루세트', '코하루'], ['아즈사세트', '아즈사'], ['호시노세트', '호시노'], ['시로코세트', '시로코'], ['키사키세트', '키사키'], ['유우카(파자마)세트', '파자마유우카']];
+    const add = N.map(([name, short], i) => ({ id: 'c_ba2_' + i, group: '블루아카이브 Vol.2', name, short, values: (z.dates || []).map(() => '') }));
+    let at = -1; z.items.forEach((it, i) => { if (it.group === '블루아카이브 Vol.1') at = i; });
+    const items = z.items.slice(); items.splice(at + 1, 0, ...add);
+    all['블루아카이브'] = { ...z, vol2: true, items }; return true; }
   bjSwap(all) { const y = all['보조무기']; if (!y || !y.items || y.bjSw) return false;
     const isB = it => it.group === '쌍레 5줄 · 방무 포함', b = y.items.filter(isB); if (!b.length) return false;
     all['보조무기'] = { ...y, bjSw: true, items: [...b, ...y.items.filter(it => !isB(it))] }; return true; }
@@ -6285,7 +6291,7 @@ class Component extends DCLogic {
     [['trace', /주문의 ?흔적/], ['white', /순백/], ['inno', /이노센트/]].forEach(([k, re]) => { const it = d.items.find(x => re.test(x.name || '')); const v = it && lastV(it); if (v) o[k] = Math.round(v * (/\(억\)/.test(it.name) ? 1e8 : 1e4)); });
     return o;
   }
-  moveKt(all) { const ts = this.addTsItems(all), bj = this.bjSwap(all), cf = this.codiFirst(all), ba = this.addBA(all), bd = this.baDate(all), bt = this.baTime(all), bb = this.baBubble(all), be = this.baEtc(all), e = this.addE33(all), s = this.addS22(all), f2 = this.strFirst(all), z = this.addKt27(all), za = this.addKtAll(all), a = this.moveKtTo(all, '여명장신구', ['여명의 가디언 엔젤링', '에스텔라 이어링', '데이브레이크 펜던트', '트와일라이트 마크']), b = this.moveKtTo(all, '보스장신구', ['골든 클로버 벨트', '분노한 자쿰의 벨트', '파풀라투스 마크', '도미네이터 펜던트', '도미네이트 펜던트', '마이스터링']), c = this.moveKtTo(all, '칠흑장신구', ['루즈 컨트롤 머신 마크', '마력이 깃든 안대', '몽환의 벨트', '커맨더 포스 이어링', '거대한 공포', '고통의 근원', '컴플리트 언더컨트롤', '저주받은 마도서', '창세의 뱃지']); return ts || bj || cf || ba || bd || bt || bb || be || e || s || f2 || z || za || a || b || c; }
+  moveKt(all) { const ts = this.addTsItems(all), bj = this.bjSwap(all), cf = this.codiFirst(all), ba = this.addBA(all), bd = this.baDate(all), bt = this.baTime(all), bb = this.baBubble(all), be = this.baEtc(all), bv = this.baVol2(all), e = this.addE33(all), s = this.addS22(all), f2 = this.strFirst(all), z = this.addKt27(all), za = this.addKtAll(all), a = this.moveKtTo(all, '여명장신구', ['여명의 가디언 엔젤링', '에스텔라 이어링', '데이브레이크 펜던트', '트와일라이트 마크']), b = this.moveKtTo(all, '보스장신구', ['골든 클로버 벨트', '분노한 자쿰의 벨트', '파풀라투스 마크', '도미네이터 펜던트', '도미네이트 펜던트', '마이스터링']), c = this.moveKtTo(all, '칠흑장신구', ['루즈 컨트롤 머신 마크', '마력이 깃든 안대', '몽환의 벨트', '커맨더 포스 이어링', '거대한 공포', '고통의 근원', '컴플리트 언더컨트롤', '저주받은 마도서', '창세의 뱃지']); return ts || bj || cf || ba || bd || bt || bb || be || bv || e || s || f2 || z || za || a || b || c; }
   moveKtTo(all, dest, NM) {
     const k = all['깡통30%'], y = all[dest]; if (!k || !k.items || !y || !y.items) return false;
     const isY = it => NM.includes(it.name);
@@ -8953,7 +8959,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 265,
+      isAdmin: admin, appVer: 266,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
