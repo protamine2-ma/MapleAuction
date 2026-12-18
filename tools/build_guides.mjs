@@ -3,6 +3,7 @@
 // guide/index.html, guide/<영문>/index.html 을 만들고 sitemap.xml 에 주소를 넣음 (자바스크립트 없이도 글이 보이게)
 import fs from 'node:fs'; import vm from 'node:vm';
 import { loadData } from './guide_data.mjs';
+import { ARTICLES } from './articles.mjs';
 
 const SITE = 'https://mapleauction.kr', CLIENT = 'ca-pub-2498294774607074';
 const D = loadData('index.html'), src = fs.readFileSync('index.html', 'utf8');
@@ -26,6 +27,8 @@ main{max-width:960px;margin:0 auto;padding:28px 20px 56px}h1{font-size:32px;marg
 ol.steps{margin:4px 0 8px;padding-left:22px}ol.steps li{margin:2px 0}.muted{color:#6b6d73;font-size:14px}.icons{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.icons figure{margin:0;width:76px;text-align:center;font-size:12px;color:#3a3b3f}.icons img{width:52px;height:52px;border-radius:8px;display:block;margin:0 auto 3px}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-top:1px solid #ececea;padding:6px 8px;text-align:left}th{color:#6b6d73;font-weight:700}.shot{max-width:100%;height:auto;border-radius:10px;border:1px solid #ececea;display:block;margin:8px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.grid a{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e3e3e0;border-radius:10px;padding:8px 10px;text-decoration:none;color:#1b1c1f;font-weight:700}.grid img{height:36px;width:auto}
+article .card p{margin:0 0 10px}.tip{background:#fff8e6;border-left:4px solid #f0b429;border-radius:8px;padding:10px 14px;margin:10px 0 0;font-size:15px}.meta{color:#6b6d73;font-size:14px;margin:0 0 18px}
+.alist a{display:block;background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:14px 18px;margin:0 0 10px;text-decoration:none;color:#1b1c1f}.alist b{font-size:18px}.alist span{display:block;color:#6b6d73;font-size:14px;margin-top:4px}
 footer{max-width:960px;margin:0 auto;padding:0 20px 40px;color:#6b6d73;font-size:14px}`;
 
 const page = ({ title, desc, path, body, ld }) => `<!DOCTYPE html>
@@ -37,7 +40,7 @@ const page = ({ title, desc, path, body, ld }) => `<!DOCTYPE html>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}" crossorigin="anonymous"></script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 <style>${CSS}</style></head><body>
-<header><div class="in"><a class="logo" href="/">메이플 경매장 시세</a><nav><a href="/">경매장 시세</a><a href="/guide/">직업 가이드</a><a href="/hunt/">사냥 타이머</a><a href="/enhance/">강화 기댓값</a><a href="/grow/gear/">환산별 템세팅</a></nav></div></header>
+<header><div class="in"><a class="logo" href="/">메이플 경매장 시세</a><nav><a href="/">경매장 시세</a><a href="/guide/">직업 가이드</a><a href="/article/">공략 글</a><a href="/hunt/">사냥 타이머</a><a href="/enhance/">강화 기댓값</a><a href="/grow/gear/">환산별 템세팅</a></nav></div></header>
 <main>${body}</main>
 <footer><p>메이플 경매장 시세(mapleauction.kr)는 유튜브 '대장메린이'가 운영하는 메이플스토리 정보 사이트입니다. 게임 데이터의 저작권은 NEXON에 있습니다. · <a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a></p></footer>
 </body></html>`;
@@ -55,6 +58,7 @@ function jobPage(job, slug) {
     `${job} 가이드에서는 메이플스토리 ${job}${josa(job, '을', '를')} 처음 키우거나 다시 시작하는 분이 꼭 챙겨야 할 내용을 한곳에 정리했습니다.`,
     `필수 퀘스트, 사냥 방법, 극딜 순서, 버프·스킬 시퀀스, 쿨타임 감소(쿨뚝)·시드링·필터키 설정, 많이 쓰는 펫버프와 링크 스킬, 하이퍼 패시브를 차례대로 확인할 수 있습니다.`];
   S.push(`<div class="card hero"><img src="${charImg(slug)}" alt="${esc(job)} 캐릭터" width="110" height="110"><div><h1>${esc(job)} 가이드</h1><p class="lead">사냥 방법 · 극딜 순서 · 시퀀스 · 펫버프 · 링크 스킬 · 하이퍼 패시브</p></div></div>`);
+  ARTICLES.filter(a => a.job === job).forEach(a => S.push(`<section class="card"><h2>${esc(job)} 올인원 공략 글</h2><p>극딜 순서, 주요 스킬, 쿨뚝·시드링, 사냥 방법까지 영상 내용을 글로 정리했습니다. <a href="/article/${a.slug}/"><b>${esc(a.title)}</b></a></p></section>`));
   S.push(`<section class="card"><h2>${esc(job)} 한눈에 보기</h2>${intro.map(p => `<p>${esc(p)}</p>`).join('')}</section>`);
   if (quest) S.push(`<section class="card"><h2>필수 퀘스트</h2><p><b>${esc(quest.reward)}</b> ${esc(quest.rewardSub || '')} — ${esc(quest.effect || '')}</p>${quest.quest ? `<p>퀘스트: ${esc(quest.quest)}</p>` : ''}${quest.note ? `<p>${esc(quest.note)}</p>` : ''}${(quest.imgs || []).slice(0, 1).map(([f, c]) => `<img class="shot" src="/img/${esc(f)}" alt="${esc(c)}" loading="lazy">`).join('')}</section>`);
   if (ms && (ms.onoff || []).length) S.push(`<section class="card"><h2>켜 두는 스킬 (온오프)</h2><p>${esc(job)}${josa(job, '은', '는')} 아래 스킬을 항상 켜 두고 사용합니다.</p>${iconRow(ms.onoff.map(([n, , f]) => [n + ' (' + (ms.onoff.find(x => x[0] === n) || [])[1] + ')', 'img/' + f]))}${(ms.extras || []).map(x => `<p>${esc(x.title)}: ${esc(x.note || '')}</p>`).join('')}</section>`);
@@ -87,8 +91,24 @@ fs.writeFileSync('guide/index.html', page({ title: '메이플스토리 직업별
   body: `<h1>메이플스토리 직업별 가이드</h1><p class="lead">전 직업의 필수 퀘스트, 사냥 방법, 극딜 순서, 버프·스킬 시퀀스, 쿨뚝·시드링·필터키 설정, 상위 랭커가 많이 쓰는 펫버프·링크 스킬·하이퍼 패시브를 직업별로 정리했습니다. 처음 키우는 직업이라면 위에서부터 순서대로 따라 하면 됩니다.</p>` +
     groups.map(([g, jobs]) => `<section class="card"><h2>${esc(g)}</h2><div class="grid">${jobs.map(([j, s]) => `<a href="/guide/${s}/"><img src="${charImg(s)}" alt="" loading="lazy">${esc(j)}</a>`).join('')}</div></section>`).join('') }));
 urls.unshift('/guide/');
+// 공략 글: article/<slug>/index.html + article/index.html
+const aSec = s => `<section class="card">${s.h ? `<h2>${esc(s.h)}</h2>` : ''}${(s.p || []).map(p => `<p>${esc(p)}</p>`).join('')}${s.ol ? `<ol class="steps">${s.ol.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${s.ul ? `<ul>${s.ul.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${s.table ? `<table><tr>${s.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : ''}${s.tip ? `<p class="tip">💡 ${esc(s.tip)}</p>` : ''}</section>`;
+fs.mkdirSync('article', { recursive: true });
+const aurls = ['/article/'];
+for (const a of ARTICLES) {
+  fs.mkdirSync(`article/${a.slug}`, { recursive: true });
+  const body = `<article><h1>${esc(a.title)}</h1><p class="meta">${esc(a.date)} · 대장메린이 · ${a.tags.map(esc).join(' · ')}</p>${a.sections.map(aSec).join('\n')}${a.links ? `<section class="card"><h2>함께 보면 좋은 페이지</h2><div class="chips">${a.links.map(([n, u]) => `<a class="chip" href="${u}">${esc(n)}</a>`).join('')}</div></section>` : ''}</article>`;
+  fs.writeFileSync(`article/${a.slug}/index.html`, page({ title: `${a.title} | 메이플 경매장 시세`, desc: a.desc, path: `/article/${a.slug}/`, body,
+    ld: { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.desc, datePublished: a.date, dateModified: today, inLanguage: 'ko', author: { '@type': 'Person', name: '대장메린이' }, mainEntityOfPage: `${SITE}/article/${a.slug}/` } }));
+  aurls.push(`/article/${a.slug}/`);
+}
+const AS = ARTICLES.slice().sort((x, y) => y.date.localeCompare(x.date));
+fs.writeFileSync('article/index.html', page({ title: '메이플스토리 공략 글 모음 | 메이플 경매장 시세', desc: '대장메린이의 메이플스토리 공략 글 모음: 챌린저스 오픈런, 레벨업 루트, 장비 세팅, 이벤트 정리.', path: '/article/',
+  body: `<h1>메이플스토리 공략 글</h1><p class="lead">유튜브 '대장메린이' 영상 내용을 읽기 쉬운 글로 정리했습니다. 영상을 보지 않아도 순서대로 따라 할 수 있습니다.</p><div class="alist">${AS.map(a => `<a href="/article/${a.slug}/"><b>${esc(a.title)}</b><span>${esc(a.date)} · ${esc(a.desc)}</span></a>`).join('')}</div>` }));
+urls.push(...aurls);
+console.log('공략 글', ARTICLES.length, '개');
 // sitemap: /guide/ 주소들 다시 넣기
-let sm = fs.readFileSync('sitemap.xml', 'utf8').replace(/\s*<url>\s*<loc>https:\/\/mapleauction\.kr\/guide\/[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
+let sm = fs.readFileSync('sitemap.xml', 'utf8').replace(/\s*<url>\s*<loc>https:\/\/mapleauction\.kr\/(?:guide|article)\/[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
 sm = sm.replace('</urlset>', urls.map(u => `  <url>\n    <loc>${SITE}${encodeURI(u)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n  </url>`).join('\n') + '\n</urlset>');
 fs.writeFileSync('sitemap.xml', sm);
 console.log('가이드 페이지', urls.length, '개');
@@ -98,6 +118,8 @@ const FOOT = `<!--SEO-FOOTER--><style>#dc-root{height:auto!important;min-height:
 <h2 style="font-size:18px;color:#2a2b2f;margin:0 0 8px;">메이플 경매장 시세 · 사이트 소개</h2>
 <p style="margin:0 0 8px;">메이플 경매장 시세(mapleauction.kr)는 메이플스토리 유튜버 '대장메린이'가 운영하는 정보 사이트입니다. 매주 경매장에서 직접 확인한 장신구·방어구·캐시템·시드링 등의 최저가를 기록해 최대 26주간의 시세 변화(최고가·평균가·최저가)를 보여 주고, 지난주보다 많이 오르거나 내린 아이템을 정리합니다.</p>
 <p style="margin:0 0 8px;">그 밖에 사냥할 때 스킬 쿨타임·버프 종료·룬·경험치 부스터·사냥 멈춤을 알려 주는 <a href="/hunt/">사냥 타이머</a>, 스타포스·잠재능력·주문의 흔적의 <a href="/enhance/">강화 기댓값</a>, 환산 주스탯별 <a href="/grow/gear/">템세팅</a>, <a href="/grow/champion/">유니온 챔피언</a> 시뮬레이션, 그리고 메린이를 위한 직업별 가이드를 제공합니다.</p>
+<h3 style="font-size:16px;color:#2a2b2f;margin:14px 0 6px;"><a href="/article/">공략 글</a></h3>
+<p style="margin:0;">${AS.map(a => `<a href="/article/${a.slug}/">${esc(a.short || a.title)}</a>`).join(' · ')}</p>
 <h3 style="font-size:16px;color:#2a2b2f;margin:14px 0 6px;"><a href="/guide/">직업별 가이드</a></h3>
 <p style="margin:0;">${groups.map(([g, jobs]) => `<b>${esc(g)}</b> ${jobs.map(([j, s]) => `<a href="/guide/${s}/">${esc(j)}</a>`).join(' · ')}`).join('<br>')}</p>
 <p style="margin:14px 0 0;"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · 게임 데이터의 저작권은 NEXON에 있습니다.</p>
