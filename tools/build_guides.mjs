@@ -94,7 +94,7 @@ fs.writeFileSync('sitemap.xml', sm);
 console.log('가이드 페이지', urls.length, '개');
 
 // 메인 화면(앱) 아래 사이트 소개 + 직업 가이드 링크: 자바스크립트 전에도 보이는 글 (index.html 등 7개 파일의 </x-dc> 뒤)
-const FOOT = `<!--SEO-FOOTER--><footer id="site-info" style="max-width:1120px;margin:0 auto;padding:28px 28px 48px;color:#55575d;font-size:14px;line-height:1.75;font-family:Pretendard,-apple-system,sans-serif;">
+const FOOT = `<!--SEO-FOOTER--><style>#dc-root{height:auto!important;min-height:100vh}html[data-dk="1"] #site-info,html[data-dk="1"] #site-info *{color:#b7b9bf!important}html[data-dk="1"] #site-info a{color:#8fb3ff!important}</style><footer id="site-info" style="max-width:1120px;margin:0 auto;padding:28px 28px 48px;color:#55575d;font-size:14px;line-height:1.75;font-family:Pretendard,-apple-system,sans-serif;">
 <h2 style="font-size:18px;color:#2a2b2f;margin:0 0 8px;">메이플 경매장 시세 · 사이트 소개</h2>
 <p style="margin:0 0 8px;">메이플 경매장 시세(mapleauction.kr)는 메이플스토리 유튜버 '대장메린이'가 운영하는 정보 사이트입니다. 매주 경매장에서 직접 확인한 장신구·방어구·캐시템·시드링 등의 최저가를 기록해 최대 26주간의 시세 변화(최고가·평균가·최저가)를 보여 주고, 지난주보다 많이 오르거나 내린 아이템을 정리합니다.</p>
 <p style="margin:0 0 8px;">그 밖에 사냥할 때 스킬 쿨타임·버프 종료·룬·경험치 부스터·사냥 멈춤을 알려 주는 <a href="/hunt/">사냥 타이머</a>, 스타포스·잠재능력·주문의 흔적의 <a href="/enhance/">강화 기댓값</a>, 환산 주스탯별 <a href="/grow/gear/">템세팅</a>, <a href="/grow/champion/">유니온 챔피언</a> 시뮬레이션, 그리고 메린이를 위한 직업별 가이드를 제공합니다.</p>
