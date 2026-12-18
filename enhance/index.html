@@ -5823,7 +5823,8 @@ class Component extends DCLogic {
       const img = tr.img ? await load(tr.img).catch(() => null) : null;
       const dk = !!(img && img.naturalWidth / img.naturalHeight > 1.5);
       let logo = null;
-      try { let sv = await (await fetch('img/ba-logo.svg')).text(); if (dk) sv = sv.split('#2B2B2B').join('#FFFFFF'); logo = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv)); } catch (e) { logo = await load('img/ba-logo.svg').catch(() => null); }
+      const noLogo = this.state.edTab === '화면전환(로고없음)';
+      if (!noLogo) try { let sv = await (await fetch('img/ba-logo.svg')).text(); if (dk) sv = sv.split('#2B2B2B').join('#FFFFFF'); logo = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv)); } catch (e) { logo = await load('img/ba-logo.svg').catch(() => null); }
       const blue = dk && (tr.theme || 'red') === 'blue', red = dk && !blue;
       const AC = red ? '#ff3b4a' : blue ? '#2fb4ff' : '#128afa', ACa = a => red ? 'rgba(255,59,74,' + a + ')' : blue ? 'rgba(47,180,255,' + a + ')' : 'rgba(18,138,250,' + a + ')';
       const SH = blue ? 'rgba(5,18,44,' : 'rgba(8,4,6,';
@@ -5870,7 +5871,7 @@ class Component extends DCLogic {
       c.fillStyle = g; c.fillRect(0, H - 10, W, 10);
       if (!save) { this.setState({ edTrPrev: cv.toDataURL('image/jpeg', 0.7) }); return; }
       const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '블아_화면전환_' + t + '.png';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (noLogo ? '화면전환_' : '블아_화면전환_') + t + '.png';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } catch (e) { if (save) alert('이미지 저장에 실패했어요.'); }
   }
@@ -5901,10 +5902,10 @@ class Component extends DCLogic {
     let ed = this.state.ed; if (!ed) { try { ed = JSON.parse(localStorage.getItem(KEY + ':edTitle') || 'null'); } catch (e) {} }
     ed = { ...D, ...(ed || {}) }; if (!ed.half) { ed.logoH = Math.round((ed.logoH || 70) / 2); ed.half = 1; }
     const set = (k, v) => { const n = { ...ed, [k]: v }; try { localStorage.setItem(KEY + ':edTitle', JSON.stringify(n)); } catch (e) {} this.setState({ ed: n }); };
-    const o = '반짝이', ET = ['제목', '화면전환'], et = ET.includes(this.state.edTab) ? this.state.edTab : '제목';
+    const o = '반짝이', ET = ['제목', '화면전환', '화면전환(로고없음)'], et = ET.includes(this.state.edTab) ? this.state.edTab : '제목';
     return {
-      edIsTr: et === '화면전환', ...(et === '화면전환' ? this.edTrVals() : {}),
-      edTabs: ET.map(l => ({ label: l, bg: l === et ? 'oklch(0.55 0.17 255)' : '#fff', color: l === et ? '#fff' : '#1d1e22', onClick: () => this.setState({ edTab: l }) })),
+      edIsTr: et.startsWith('화면전환'), ...(et.startsWith('화면전환') ? this.edTrVals() : {}),
+      edTabs: ET.map(l => ({ label: l, bg: l === et ? 'oklch(0.55 0.17 255)' : '#fff', color: l === et ? '#fff' : '#1d1e22', onClick: () => this.setState({ edTab: l }, () => { if (l.startsWith('화면전환') && this.state.edTr) this.edTrDraw(false); }) })),
       edIsTitle: et === '제목',
       ...(() => { const yt = ed.size === 'yt'; return {
         edSizes: [['제목만 (글자 크기)', 'fit'], ['유튜브 1920×1080', 'yt']].map(([l, v]) => { const on = (ed.size || 'fit') === v; return { label: l, bg: on ? '#1d2b45' : '#fff', color: on ? '#fff' : '#1d1e22', onClick: () => set('size', v) }; }),
@@ -8962,7 +8963,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 270,
+      isAdmin: admin, appVer: 271,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
