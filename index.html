@@ -7397,9 +7397,9 @@ class Component extends DCLogic {
         if (s.preset === 'janustest') try {
           const N = this.readCd(a, bw, bh), extra = Math.max(0, (Number(s.cd) || 80) - 60);
           const R0 = this._run[s.id], expN = D.ocrLock && R0 > now ? (R0 - now + 500) / 1000 - extra : null;
-          if (D.ocrLock && N != null && expN != null && N > expN + 5 && N <= 62) { D.bigN = (D.bigN || 0) + 1; if (D.bigN >= 2) { D.ocrLock = false; D.ocrH = []; D.bigN = 0; } } else D.bigN = 0;
+          if (D.ocrLock && N != null && expN != null && N > expN + 5 && N <= 359) { D.bigN = (D.bigN || 0) + 1; if (D.bigN >= 2) { D.ocrLock = false; D.ocrH = []; D.bigN = 0; } } else D.bigN = 0;
           if (!cd && D.off >= 3) { D.ocrLock = false; D.ocrH = []; }
-          const lat = s.preset === 'erda60' ? 800 : 500, nMax = 62, nOk = N != null && N >= 1 && N <= nMax && now - (D.boxAt || now) >= 3000; if (N != null) D.ocrN = N; D.cnt = '숫자 ' + (N == null ? '-' : N) + (D.ocrLock ? ' (확인됨)' : '');
+          const lat = s.preset === 'erda60' ? 800 : 500, nMax = 359, nOk = N != null && N >= 1 && N <= nMax && now - (D.boxAt || now) >= 3000; if (N != null) D.ocrN = N; D.cnt = '숫자 ' + (N == null ? '-' : N >= 60 ? Math.floor(N / 60) + ':' + String(N % 60).padStart(2, '0') : N) + (D.ocrLock ? ' (확인됨)' : '');
           if (nOk && D.ocrLock && now - (D.ocrLast || 0) >= 900) { D.ocrLast = now; const t = now + (N + extra) * 1000 - lat, R = this._run[s.id]; if (R && Math.abs(R - t) > 1200 && Math.abs(R - t) < 3000) { this._run[s.id] = t; D.endAt = t; } }
           if (nOk && !D.ocrLock && now - (D.ocrLast || 0) >= 900) {
             D.ocrLast = now; const H = (D.ocrH = (D.ocrH || []).concat([[now, N]]).slice(-5));
@@ -7666,17 +7666,25 @@ class Component extends DCLogic {
     for (const t of TH) { const r = this.readCdT(a, bw, bh, DIG, t); if (r != null) return r; }
     return null;
   }
-  readCdT(a, bw, bh, DIG, t) {
+  readCdT(a, bw, bh, DIG, t, sub) {
     const isY = i => a[i] > t[0] && a[i + 1] > t[1] && a[i + 2] < t[2] && a[i] - a[i + 2] > 70;
     const y0 = Math.floor(bh * 0.08), y1 = Math.ceil(bh * 0.85), cols = [];
+    if (sub) return sub.length ? this.readGl(a, bw, bh, DIG, isY, y0, y1, sub) : null;
     for (let X = 0; X < bw; X++) { let k = 0; for (let y = y0; y < y1; y++) if (isY((y * bw + X) * 4)) k++; cols.push(k); }
     const runs = []; let s = -1;
     for (let X = 0; X <= bw; X++) { const on = X < bw && cols[X] > 0; if (on && s < 0) s = X; if (!on && s >= 0) { runs.push([s, X - 1]); s = -1; } }
     let gl = runs.filter(r => cols.slice(r[0], r[1] + 1).reduce((p, q) => p + q, 0) >= 4);
     for (let i = gl.length - 1; i > 0; i--) if (gl[i][0] - gl[i - 1][1] <= 1 && gl[i][1] - gl[i - 1][0] < bw * 0.22) { gl[i - 1] = [gl[i - 1][0], gl[i][1]]; gl.splice(i, 1); }
     if (gl.length === 1 && gl[0][1] - gl[0][0] + 1 > bw * 0.42) { const r = gl[0], m = Math.round((r[0] + r[1]) / 2); gl = [[r[0], m - 1], [m + 1, r[1]]]; }
+    // 분:초 (예: 4:07) — 가운데 점 두 개(콜론)를 찾아 분·초로 읽기
+    const isColon = r => { if (r[1] - r[0] + 1 > Math.max(2, Math.round(bw * 0.07))) return false; const rows = []; for (let y = y0; y < y1; y++) { let k = 0; for (let X = r[0]; X <= r[1]; X++) if (isY((y * bw + X) * 4)) k++; rows.push(k > 0); } const on = rows.map((v, i) => v && !rows[i - 1] ? 1 : 0).reduce((p, q) => p + q, 0); return on === 2; };
+    const ci = gl.findIndex((r, i) => i > 0 && i < gl.length - 1 && isColon(r));
+    if (ci > 0) { const mm = this.readCdT(a, bw, bh, DIG, t, gl.slice(0, ci)), ss = this.readCdT(a, bw, bh, DIG, t, gl.slice(ci + 1, ci + 3)); return mm != null && ss != null && ss < 60 && mm <= 5 ? mm * 60 + ss : null; }
     if (gl.length > 2) gl = gl.map(r => [r, cols.slice(r[0], r[1] + 1).reduce((p, q) => p + q, 0)]).sort((p, q) => q[1] - p[1]).slice(0, 2).map(x => x[0]).sort((p, q) => p[0] - q[0]);
     if (!gl.length) return null;
+    return this.readGl(a, bw, bh, DIG, isY, y0, y1, gl);
+  }
+  readGl(a, bw, bh, DIG, isY, y0, y1, gl) {
     const f = bw / 32; let out = '';
     for (const r of gl) {
       const w = r[1] - r[0] + 1;
@@ -8962,7 +8970,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 272,
+      isAdmin: admin, appVer: 273,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
