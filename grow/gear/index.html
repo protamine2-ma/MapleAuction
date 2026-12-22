@@ -4669,7 +4669,7 @@ const KEYNAMES = { '레테': [
   ['솔헤카테:스틱스', 150, 555], ['로프커넥트', 320, 555], ['블링크', 618, 555], ['엔버링크', 715, 555, '일반서버'], ['어센트스킬', 100, 655]] };
 const SEQUENCE = {
   '레테': [{ name: '보스', head: '버프 시퀀스', skills: [['', 'img/buff-lethe-b01.png'],
-    ['익스트림 블루', 'img/buff-lethe-extremeblue.png', '', 0, '몬파상점'], ['반짝이는 빨간별물약', 'img/buff-lethe-redstar.png', '', 0, '', ['반짝이는 파란별물약', 'img/buff-lethe-bluestar.png', '가성비']], ['VIP버프 (능력치)', 'img/buff-lethe-vip.png'],
+    ['익스트림 블루', 'img/buff-lethe-extremeblue.png', '', 0, '몬파상점'], ['반짝이는 빨간별물약', 'img/buff-lethe-redstar.png', '', 0, ''], ['VIP버프 (능력치)', 'img/buff-lethe-vip.png'],
     ['10단계 지능의 물약', 'img/buff-lethe-int10.png'], ['전설의 영웅비약', 'img/buff-lethe-heroelixir.png', '', 0, '', ['장비명장버프', 'img/buff-lethe-guildwar.png', '최소컷도전']], ['유니온의 힘', 'img/buff-lethe-unionpower.png', '', 0, '일반서버'],
     ['마슈르 기상효과', 'img/buff-lethe-b12.png', '', 0, '탐험코인'], ['MVP 슈퍼파워', 'img/buff-lethe-b13.png', '', 0, '탐험코인'], ['달콤한 붕어빵', 'img/buff-lethe-b14.png', '', 0, '탐험코인', ['마법사 알약', 'img/buff-lethe-mageppill.png', '가성비']], ['명예의 영약', 'img/buff-lethe-b15.png', '', 0, '', ['의자 인기도', 'img/buff-lethe-chair.png', '가성비', 1]], ['세이람의 영약', 'img/buff-seiram.png', '15분 지속', 0, '', null, 2], ['알레리아의 영약', 'img/buff-alleria.png', '최소컷용', 0, '', null, 1], ['콜렉터의 영약', 'img/buff-collector.png', '최소컷용', 0, '', null, 1]] },
     { name: '경치', skills: [['', 'img/buff-lethe-b01.png'],
@@ -4682,7 +4682,7 @@ const SEQ_STAT = { '히어로': '힘', '렌': '힘', '팔라딘': '힘', '다크
 const ECHO_JOBS = ['히어로', '팔라딘', '다크나이트', '아크메이지(불,독)', '아크메이지(썬,콜)', '비숍', '보우마스터', '신궁', '패스파인더', '나이트로드', '섀도어', '듀얼블레이드', '바이퍼', '캡틴', '캐논마스터', '아란', '메카닉'];
 const seqFor = (st, j) => { const B = ECHO_JOBS.includes(j) ? ['', 'img/buff-heroecho.png'] : ['', ''], X = B, C = ['', 'img/buff-lethe-b02.png'], D = ['', 'img/buff-lethe-b03.png'], E = ['', 'img/buff-lethe-b04.png'], F = ['', 'img/buff-lethe-b05.png'], mag = st === '지능';
   return [{ name: '보스', head: '버프 시퀀스', skills: [B,
-    mag ? ['익스트림 블루', 'img/buff-lethe-extremeblue.png', '', 0, '몬파상점'] : ['익스트림 레드', 'img/buff-extremered.png', '', 0, '몬파상점'], ['반짝이는 빨간별물약', 'img/buff-lethe-redstar.png', '', 0, '', ['반짝이는 파란별물약', 'img/buff-lethe-bluestar.png', '가성비']], ['VIP버프 (능력치)', 'img/buff-lethe-vip.png'],
+    mag ? ['익스트림 블루', 'img/buff-lethe-extremeblue.png', '', 0, '몬파상점'] : ['익스트림 레드', 'img/buff-extremered.png', '', 0, '몬파상점'], ['반짝이는 빨간별물약', 'img/buff-lethe-redstar.png', '', 0, ''], ['VIP버프 (능력치)', 'img/buff-lethe-vip.png'],
     ['10단계 ' + st + '의 물약', 'img/buff-lethe-int10.png'], ['전설의 영웅비약', 'img/buff-lethe-heroelixir.png', '', 0, '', ['장비명장버프', 'img/buff-lethe-guildwar.png', '최소컷도전']], ['유니온의 힘', 'img/buff-lethe-unionpower.png', '', 0, '일반서버'],
     ['마슈르 기상효과', 'img/buff-lethe-b12.png', '', 0, '탐험코인'], ['MVP 슈퍼파워', 'img/buff-lethe-b13.png', '', 0, '탐험코인'], ['달콤한 붕어빵', 'img/buff-lethe-b14.png', '', 0, '탐험코인', mag ? ['마법사 알약', 'img/buff-lethe-mageppill.png', '가성비'] : ['아기용의 이유식', 'img/buff-babydragonfood.png', '가성비']], ['명예의 영약', 'img/buff-lethe-b15.png', '', 0, '', ['의자 인기도', 'img/buff-lethe-chair.png', '가성비', 1]], ['세이람의 영약', 'img/buff-seiram.png', '15분 지속', 0, '', null, 2], ['알레리아의 영약', 'img/buff-alleria.png', '최소컷용', 0, '', null, 1], ['콜렉터의 영약', 'img/buff-collector.png', '최소컷용', 0, '', null, 1]] },
     { name: '경치', skills: [X,
@@ -8963,7 +8963,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 271,
+      isAdmin: admin, appVer: 272,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
