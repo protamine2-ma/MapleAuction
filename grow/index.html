@@ -3668,7 +3668,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
           </sc-for>
         </div>
       </div>
-    <div style="padding:10px 12px;font-size:12px;color:#6b6d73;line-height:1.5;border-top:1px solid #f0f0ee;">매일 집계 · 최근 7일 안에 유니온이 바뀐 계정 중 <b>도전자 세트</b>를 착용한 캐릭터 기준 (일반 월드와 기준이 달라요)</div></section></sc-if></div>
+    <div style="padding:10px 12px;font-size:12px;color:#6b6d73;line-height:1.5;border-top:1px solid #f0f0ee;">매일 집계 · 최근 7일 안에 레벨·경험치가 오른 캐릭터 중 <b>도전자 세트</b>를 착용한 캐릭터 수 (일반 월드는 활동 계정 수라 기준이 달라요)</div></section></sc-if></div>
 
     <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px;">
 
@@ -9036,7 +9036,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 277,
+      isAdmin: admin, appVer: 278,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),

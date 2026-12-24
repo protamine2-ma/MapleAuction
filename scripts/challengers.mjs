@@ -1,8 +1,9 @@
 // 메이플 경매장 시세 · 챌린저스 월드 인구수 (매일)
-// 1) 챌린저스 월드 유니온 랭킹을 어제·7일 전으로 비교 → 유니온 레벨/전투력이 바뀌었거나 새로 생긴 계정 = 최근 7일 활동
-// 2) 활동 계정의 대표 캐릭터만 세트 효과를 조회해서 '도전자' 세트를 착용했으면 1명으로 셈
+// 1) 챌린저스 월드 종합 랭킹(캐릭터)을 어제·7일 전으로 비교 → 레벨/경험치가 바뀌었거나 새로 생긴 캐릭터 = 최근 7일 활동
+//    (유니온 랭킹은 챌린저스 월드를 돌려주지 않음)
+// 2) 활동 캐릭터만 세트 효과를 조회해서 '도전자' 세트를 착용했으면 1명으로 셈
 // 3) 세트 확인 결과는 ch_cache.json 파일(GitHub Actions 캐시)에 저장 — Supabase 전송량을 쓰지 않음. 착용 확인된 캐릭터는 7일 동안 다시 조회하지 않음
-// 결과: population 테이블에 (date, world, count=랭킹 계정 수, active=도전자 세트 활동 계정 수)
+// 결과: population 테이블에 (date, world, count=랭킹 캐릭터 수, active=도전자 세트 활동 캐릭터 수)
 
 import fs from 'node:fs';
 const BASE = 'https://open.api.nexon.com/maplestory/v1';
@@ -63,21 +64,35 @@ const t0 = Date.now(), mins = () => Math.round((Date.now() - t0) / 60000);
 const have = await sb(`population?select=world,active&date=eq.${D}&world=in.(${WORLDS.map(encodeURIComponent).join(',')})`);
 if (!FORCE && have.length >= WORLDS.length && have.every(x => x.active != null)) { console.log('이미 수집된 날이에요. 종료합니다.'); process.exit(0); }
 
+// 종합 랭킹 조회 조건: 챌린저스는 world_type=1 (안 되면 world_type 없이 한 번 더)
+let RQ = null;
+async function probe(world, date) {
+  for (const extra of [{ world_type: '1' }, {}]) {
+    const j = await api('/ranking/overall', { date, world_name: world, page: 1, ...extra });
+    const n = ((j && j.ranking) || []).length;
+    console.log(`조회 확인 ${world} ${JSON.stringify(extra)} → ${n}명`);
+    if (n) return extra;
+  }
+  return null;
+}
 async function crawl(world, date) {
   const map = new Map(); let p = 1, size = 0, done = false;
+  if (!RQ) return map;
   while (!done) {
-    const res = await pool(Array.from({ length: 20 }, (_, k) => p + k), pg => api('/ranking/union', { date, world_name: world, page: pg }), 20);
+    const res = await pool(Array.from({ length: 20 }, (_, k) => p + k), pg => api('/ranking/overall', { date, world_name: world, page: pg, ...RQ }), 20);
     for (const j of res) {
       const r = (j && j.ranking) || [];
       if (!size) size = r.length;
       if (!r.length) { done = true; break; }
-      r.forEach(x => { if (!map.has(x.character_name)) map.set(x.character_name, [x.union_level, x.union_power]); });
+      r.forEach(x => { if (!map.has(x.character_name)) map.set(x.character_name, [x.character_level, x.character_exp]); });
       if (r.length < size) { done = true; break; }
     }
     p += 20;
   }
   return map;
 }
+RQ = await probe(WORLDS[0], D);
+if (!RQ) { console.log('챌린저스 종합 랭킹이 없어요 (시즌이 아니거나 아직 준비 전). 종료합니다.'); process.exit(0); }
 const jobs = WORLDS.flatMap(w => [[w, D], [w, P]]);
 const maps = await pool(jobs, ([w, d]) => crawl(w, d), jobs.length);
 const cur = {}, prv = {};
@@ -92,8 +107,8 @@ console.log(`세트 확인 기록 ${cache.size.toLocaleString()}개`);
 const stats = Object.fromEntries(WORLDS.map(w => [w, { count: cur[w].size, active: 0, cand: 0 }]));
 const out = [], setNames = new Map();
 const cand = [];
-WORLDS.forEach(w => cur[w].forEach(([ul, up], name) => { const pr = prv[w].get(name); if (!pr || pr[0] !== ul || pr[1] !== up) { stats[w].cand++; cand.push([w, name]); } }));
-console.log(`최근 7일 활동 계정 ${cand.length.toLocaleString()}개 → 도전자 세트 확인`);
+WORLDS.forEach(w => cur[w].forEach(([lv, ex], name) => { const pr = prv[w].get(name); if (!pr || pr[0] !== lv || pr[1] !== ex) { stats[w].cand++; cand.push([w, name]); } }));
+console.log(`최근 7일 활동 캐릭터 ${cand.length.toLocaleString()}개 → 도전자 세트 확인`);
 let looked = 0;
 await pool(cand, async ([world, name]) => {
   const key = world + '|' + name, row = cache.get(key);
@@ -120,5 +135,5 @@ fs.writeFileSync(CACHE, JSON.stringify(obj));
 console.log(`세트 확인 기록 저장 ${Object.keys(obj).length.toLocaleString()}개`);
 const pop = WORLDS.filter(w => cur[w].size).map(w => ({ date: D, world: w, count: stats[w].count, active: stats[w].active }));
 await sb('population', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(pop) });
-pop.forEach(p => console.log(`${p.world} 도전자 세트 활동 ${p.active.toLocaleString()} (활동 계정 ${stats[p.world].cand.toLocaleString()})`));
+pop.forEach(p => console.log(`${p.world} 도전자 세트 활동 ${p.active.toLocaleString()} (활동 캐릭터 ${stats[p.world].cand.toLocaleString()} · 랭킹 ${p.count.toLocaleString()})`));
 console.log(`전체 ${pop.reduce((a, p) => a + p.active, 0).toLocaleString()} · API 호출 ${calls.toLocaleString()}건 · ${mins()}분`);
