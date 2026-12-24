@@ -3626,7 +3626,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
 
   <sc-if value="{{ popHas }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;">
-    <section style="flex:none;align-self:flex-start;width:max-content;max-width:100%;background:#fff;border:1px solid #e3e3e0;border-radius:14px;overflow:hidden;">
+    <div style="flex:none;align-self:flex-start;display:flex;flex-direction:column;gap:16px;max-width:100%;"><section style="flex:none;align-self:flex-start;width:max-content;max-width:100%;background:#fff;border:1px solid #e3e3e0;border-radius:14px;overflow:hidden;">
       <div style="overflow-x:auto;">
         <div style="width:max-content;">
           <div style="display:grid;grid-template-columns:120px 56px 76px 76px 64px 64px;gap:6px;padding:6px 12px;font-size:13px;font-weight:700;color:oklch(0.36 0.17 255);background:oklch(0.94 0.035 255);">
@@ -3645,6 +3645,29 @@ create policy "관리자만 보기" on visits for select to authenticated using 
         </div>
       </div>
     </section>
+    <sc-if value="{{ popChHas }}" hint-placeholder-val="{{ false }}"><section style="flex:none;align-self:flex-start;width:max-content;max-width:100%;background:#fff;border:1px solid #e3e3e0;border-radius:14px;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-bottom:1px solid #f0f0ee;">
+        <select value="{{ popChA }}" onChange="{{ onPopChA }}" style="padding:6px 8px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;"><sc-for list="{{ popChOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+        <button onClick="{{ popChSwap }}" title="날짜 바꾸기" style="border:none;background:none;font-size:18px;cursor:pointer;color:#6b6d73;">⇄</button>
+        <select value="{{ popChB }}" onChange="{{ onPopChB }}" style="padding:6px 8px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;"><sc-for list="{{ popChOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+      </div><div style="overflow-x:auto;">
+        <div style="width:max-content;">
+          <div style="display:grid;grid-template-columns:120px 56px 76px 76px 64px 64px;gap:6px;padding:6px 12px;font-size:13px;font-weight:700;color:oklch(0.36 0.17 255);background:oklch(0.94 0.035 255);">
+            <span style="font-weight:800;">챌린저스</span><span style="text-align:center;">비율</span><span style="text-align:center;">{{ popChAShort }}</span><span style="text-align:center;">{{ popChBShort }}</span><span style="text-align:center;">증감</span><span style="text-align:center;">증감률</span>
+          </div>
+          <sc-for list="{{ popChTable }}" as="r" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:120px 56px 76px 76px 64px 64px;gap:6px;align-items:center;padding:0 12px;height:32px;border-top:{{ r.topBd }};border-bottom:1px solid #f0f0ee;background:{{ r.bg }};font-size:15px;font-variant-numeric:tabular-nums;">
+              <span style="display:flex;align-items:center;gap:8px;font-weight:{{ r.weight }};min-width:0;"><span style="width:10px;height:10px;border-radius:2px;background:{{ r.dot }};flex:none;"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.label }}</span></span>
+              <span style="text-align:right;font-weight:700;color:oklch(0.4 0.15 255);">{{ r.share }}</span>
+              <span style="text-align:right;color:#6b6d73;">{{ r.a }}</span>
+              <span style="text-align:right;font-weight:{{ r.weight }};">{{ r.b }}</span>
+              <span style="text-align:right;font-weight:700;color:{{ r.dColor }};">{{ r.diff }}</span>
+              <span style="text-align:right;font-weight:700;color:{{ r.dColor }};">{{ r.pct }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    <div style="padding:10px 12px;font-size:12px;color:#6b6d73;line-height:1.5;border-top:1px solid #f0f0ee;">매일 집계 · 최근 7일 안에 유니온이 바뀐 계정 중 <b>도전자 세트</b>를 착용한 캐릭터 기준 (일반 월드와 기준이 달라요)</div></section></sc-if></div>
 
     <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px;">
 
@@ -3804,9 +3827,9 @@ create policy "관리자만 보기" on visits for select to authenticated using 
             <span onClick="{{ row.onSelect }}" title="26주 시세 보기" style="font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:{{ row.nameColor }};" style-hover="text-decoration:underline;">{{ row.name }}</span>
           </div>
           <sc-for list="{{ row.vals }}" as="v" hint-placeholder-count="4">
-            <span style="width:70px;flex:none;text-align:center;font-size:{{ v.size }};font-weight:{{ v.weight }};color:{{ v.color }};font-variant-numeric:tabular-nums;">{{ v.text }}</span>
+            <span style="width:70px;flex:none;text-align:center;letter-spacing:-0.3px;font-size:{{ v.size }};font-weight:{{ v.weight }};color:{{ v.color }};font-variant-numeric:tabular-nums;">{{ v.text }}</span>
           </sc-for>
-          <span style="width:80px;flex:none;text-align:center;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ row.deltaColor }};">{{ row.deltaText }}</span>
+          <span style="width:80px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:1px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ row.deltaColor }};"><span style="font-size:18px;">{{ row.deltaText }}</span><span style="font-size:17px;">{{ row.deltaPct }}</span></span>
           <svg data-m="spk" viewBox="0 0 84 28" style="width:84px;height:28px;flex:none;margin:0 2px;overflow:visible;"><path d="{{ row.sparkPath }}" fill="none" stroke="{{ row.sparkColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="{{ row.sparkX }}" cy="{{ row.sparkY }}" r="{{ row.sparkR }}" fill="{{ row.sparkColor }}"></circle></svg>
         </div>
       </sc-for>
@@ -3907,8 +3930,8 @@ create policy "관리자만 보기" on visits for select to authenticated using 
                 </div>
                 <span onClick="{{ row.onSelect }}" title="26주 시세 보기" style="font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:{{ row.nameColor }};" style-hover="text-decoration:underline;">{{ row.name }}</span>
               </div>
-              <sc-for list="{{ row.vals }}" as="v" hint-placeholder-count="4"><span style="width:70px;flex:none;text-align:center;font-size:{{ v.size }};font-weight:{{ v.weight }};color:{{ v.color }};font-variant-numeric:tabular-nums;">{{ v.text }}</span></sc-for>
-              <span style="width:80px;flex:none;text-align:center;font-size:21px;font-weight:700;color:{{ row.deltaColor }};font-variant-numeric:tabular-nums;">{{ row.deltaText }}</span>
+              <sc-for list="{{ row.vals }}" as="v" hint-placeholder-count="4"><span style="width:70px;flex:none;text-align:center;letter-spacing:-0.3px;font-size:{{ v.size }};font-weight:{{ v.weight }};color:{{ v.color }};font-variant-numeric:tabular-nums;">{{ v.text }}</span></sc-for>
+              <span style="width:80px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:1px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ row.deltaColor }};"><span style="font-size:18px;">{{ row.deltaText }}</span><span style="font-size:17px;">{{ row.deltaPct }}</span></span>
               <svg data-m="spk" viewBox="0 0 84 28" style="width:84px;height:28px;flex:none;margin:0 2px;overflow:visible;"><path d="{{ row.sparkPath }}" fill="none" stroke="{{ row.sparkColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="{{ row.sparkX }}" cy="{{ row.sparkY }}" r="{{ row.sparkR }}" fill="{{ row.sparkColor }}"></circle></svg>
             </div>
           </div>
@@ -3941,9 +3964,9 @@ create policy "관리자만 보기" on visits for select to authenticated using 
               <span onClick="{{ row.onSelect }}" title="26주 시세 보기" style="font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:{{ row.nameColor }};" style-hover="text-decoration:underline;">{{ row.name }}</span>
             </div>
             <sc-for list="{{ row.vals }}" as="v" hint-placeholder-count="4">
-              <span style="width:70px;flex:none;text-align:center;font-size:{{ v.size }};font-weight:{{ v.weight }};color:{{ v.color }};font-variant-numeric:tabular-nums;">{{ v.text }}</span>
+              <span style="width:70px;flex:none;text-align:center;letter-spacing:-0.3px;font-size:{{ v.size }};font-weight:{{ v.weight }};color:{{ v.color }};font-variant-numeric:tabular-nums;">{{ v.text }}</span>
             </sc-for>
-            <span style="width:80px;flex:none;text-align:center;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ row.deltaColor }};">{{ row.deltaText }}</span>
+            <span style="width:80px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:1px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ row.deltaColor }};"><span style="font-size:18px;">{{ row.deltaText }}</span><span style="font-size:17px;">{{ row.deltaPct }}</span></span>
           <svg data-m="spk" viewBox="0 0 84 28" style="width:84px;height:28px;flex:none;margin:0 2px;overflow:visible;"><path d="{{ row.sparkPath }}" fill="none" stroke="{{ row.sparkColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="{{ row.sparkX }}" cy="{{ row.sparkY }}" r="{{ row.sparkR }}" fill="{{ row.sparkColor }}"></circle></svg>
           </div>
         </sc-for>
@@ -4117,6 +4140,7 @@ const SB_SESSION = 'maple-sb-session';
 const POP_W1 = ['스카니아', '베라', '루나', '제니스', '크로아', '유니온', '엘리시움', '이노시스', '레드', '오로라', '아케인', '노바'];
 const POP_W2 = ['에오스', '핼리오스'];
 const POP_ALL = POP_W1.concat(POP_W2);
+const POP_CH = ['챌린저스', '챌린저스2', '챌린저스3', '챌린저스4']; // 챌린저스 월드는 일반 월드 합계와 따로 표시
 const POP_COLORS = ['oklch(0.55 0.17 255)', 'oklch(0.6 0.19 25)', 'oklch(0.72 0.15 75)', 'oklch(0.62 0.13 200)', 'oklch(0.6 0.12 150)', 'oklch(0.58 0.15 300)', 'oklch(0.7 0.12 100)', 'oklch(0.55 0.1 50)', 'oklch(0.5 0.18 10)', 'oklch(0.7 0.1 230)', 'oklch(0.55 0.08 180)', 'oklch(0.65 0.06 280)', 'oklch(0.5 0.15 280)', 'oklch(0.75 0.14 60)'];
 const DM_NAMES = [['하프 이어링', '하프'], ['미카엘라의 새 안경', '미카'], ['혼테일의 목걸이', '혼테일'], ['베어스 그린 펜던트', '베어스'], ['레드 매지션 마이스터 심볼', '매지션'], ['레드 워리어 마이스터 심볼', '워리어'], ['마이스터링', '마이링'], ['마이스터 올마이티링', '올마링']];
 const dmGroup = (group, prefix, rows) => rows.map((values, i) => ({ id: prefix === 'i' ? 'i' + (i + 1) : prefix + (i + 1), group, name: DM_NAMES[i][0], short: DM_NAMES[i][1], values }));
@@ -5250,7 +5274,7 @@ class Component extends DCLogic {
         if (KT17[k]) AUC[o.nk] = KT17[k]; else if ((tab === '칠흑장신구' || tab === '에테르넬' && !/^에테르넬(모자|상의|하의|어깨)/.test(o.nk)) && o.exact && o.price > 0) AUC[o.nk] = +o.price.toFixed(2) + '억'; });
       const items = [...m.values()].map(o => {
         const slotId = 'icon-' + ({ '도미네이트펜던트': '도미네이터펜던트' }[o.nk] || o.nk), IC = this.state.icons || {}, ik = this.iconKey(slotId), iv = IC[ik], lv = lvOf(o.nk), picked = sf.item === o.nk;
-        return { short: o.short, slotId, tip: o.name + ' · ' + lv + '제', hasIcon: !!iv, noIcon: !iv, iconSrc: iv ? SB_URL + '/storage/v1/object/public/icons/' + ik + '?v=' + encodeURIComponent(iv) : '',
+        return { short: o.short, slotId, tip: o.name + ' · ' + lv + '제', hasIcon: !!iv, noIcon: !iv, iconSrc: iv ? this.icoUrl(ik, iv) : '',
           bg: picked ? 'oklch(0.94 0.035 255)' : '#fff', border: picked ? 'oklch(0.48 0.17 255)' : '#efefec', color: picked ? 'oklch(0.3 0.09 255)' : '#3a3b3f',
           pick: () => { const a = AUC[o.nk], f = tab === '아케인' ? '200만' : /^에테르넬(모자|상의|하의|어깨)/.test(o.nk) ? '1500만' : SF_SP[o.nk]; set({ item: o.nk, itemName: o.name, lv, ...(a ? { spare: a, spareAuc: true } : f ? { spare: f, spareAuc: false } : { spareAuc: false }) }); } };
       });
@@ -5446,12 +5470,18 @@ class Component extends DCLogic {
         share: o.tot && b != null ? (b / o.tot * 100).toFixed(1) + '%' : '100%',
         dColor: d > 0 ? up : d < 0 ? down : '#6b6d73', dot: o.color || 'transparent', weight: o.total ? 800 : 600, bg: o.bg || '#fff' };
     };
+    let chTable = [], chInfo = { a: '', b: '', aS: '', bS: '', opts: [] };
     let table = [], bar = [], legend = [], total = '', chart = { grid: [], xl: [], totP: '', g1P: '', g2P: '', totA: '', g1A: '', g2A: '' }, latest = { tot: '', g1: '', g2: '' };
     if (B) {
       table = [
         ...POP_ALL.slice().sort((x, y) => { const L = ['에오스', '헬리오스', '핼리오스'], lx = L.indexOf(x), ly = L.indexOf(y); return lx !== ly ? lx - ly : by[B][y] - by[B][x]; }).map((w, i, arr) => mk(w, by[A][w], by[B][w], { color: colorOf(w), tot: sum(B, POP_ALL) || 1, sepTop: ['에오스', '헬리오스', '핼리오스'].includes(w) && !['에오스', '헬리오스', '핼리오스'].includes(arr[i - 1]) })),
         mk('전체 월드', sum(A, POP_ALL), sum(B, POP_ALL), { total: 1, bg: 'oklch(0.94 0.035 255)' }),
       ];
+      { const cd = Object.keys(by).filter(d => POP_CH.some(w => by[d][w] != null)).sort(), cn = cd.length;
+        if (cn) { const cB0 = cd.includes(this.state.popChB) ? this.state.popChB : cd[cn - 1], cA0 = cd.includes(this.state.popChA) ? this.state.popChA : (cd[cn - 2] || cd[cn - 1]);
+          const cw = POP_CH.filter(w => by[cB0][w] != null || by[cA0][w] != null), g = (d, w) => by[d][w] != null ? by[d][w] : null, cs = d => cw.every(w => g(d, w) != null) ? cw.reduce((a, w) => a + g(d, w), 0) : null, ct = cs(cB0) || 1;
+          chTable = [...cw.map(w => mk(w, g(cA0, w), g(cB0, w), { color: 'oklch(0.55 0.2 330)', tot: ct })), mk('챌린저스 전체', cs(cA0), cs(cB0), { total: 1, bg: 'oklch(0.94 0.035 255)' })];
+          chInfo = { a: cA0, b: cB0, aS: short(cA0), bS: short(cB0), opts: cd.slice().reverse().map(d => ({ value: d, label: d })) }; } }
       const tot = sum(B, POP_ALL) || 1;
       total = fmtN(sum(B, POP_ALL));
       const sorted = POP_ALL.slice().sort((x, y) => by[B][y] - by[B][x]);
@@ -5488,7 +5518,7 @@ class Component extends DCLogic {
       popLoading: !!this.state.popLoading, popSetup: this.state.popErr === 'setup', popFail: this.state.popErr === 'fail',
       popA: A || '', popB: B || '', popAShort: short(A), popBShort: short(B), popOpts: opts,
       onPopA: e => this.setState({ popA: e.target.value }), onPopB: e => this.setState({ popB: e.target.value }),
-      popTotal: total, popBar: bar, popLegend: legend, popTable: table, popChart: chart, popLatest: latest,
+      popTotal: total, popBar: bar, popLegend: legend, popTable: table, popChTable: chTable, popChHas: chTable.length > 0, popChA: chInfo.a, popChB: chInfo.b, popChAShort: chInfo.aS, popChBShort: chInfo.bS, popChOpts: chInfo.opts, onPopChA: e => this.setState({ popChA: e.target.value }), onPopChB: e => this.setState({ popChB: e.target.value }), popChSwap: () => this.setState({ popChA: chInfo.b, popChB: chInfo.a }), popChart: chart, popLatest: latest,
       popWeeks: n,
       popHasAct: !!latest.act,
       popActTotal: B ? fmtN(sumAct(B, POP_ALL)) : '',
@@ -5593,7 +5623,13 @@ class Component extends DCLogic {
     if (this.state.session) this.ensureToken().then(ok => { if (!ok) this.logout(); });
   }
   iconKey(slotId) { return 'i_' + Array.from(new TextEncoder().encode(slotId)).map(b => b.toString(16).padStart(2, '0')).join('') + '.png'; }
+  // 아이콘: GitHub Pages(img/icons, 매일 동기화)에 같은 버전이 있으면 거기서, 없을 때만 Supabase에서 받기 (Supabase 전송량 절약)
+  icoUrl(ik, iv) { const L = this.state.iconsLocal; return L && L[ik] === iv ? 'img/icons/' + ik : SB_URL + '/storage/v1/object/public/icons/' + ik + '?v=' + encodeURIComponent(iv); }
   async loadIcons() {
+    let local = null;
+    try { const q = await fetch('img/icons/index.json', { cache: 'no-cache' }); if (q.ok) local = await q.json(); } catch (e) {}
+    if (local) this.setState({ iconsLocal: local });
+    if (local && !this.state.admin) { this.setState({ icons: local }); return; }
     try {
       const r = await fetch(SB_URL + '/storage/v1/object/list/icons', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: '', limit: 1000 }) });
       if (!r.ok) return;
@@ -5611,7 +5647,7 @@ class Component extends DCLogic {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
       const key = this.iconKey(slotId);
-      const r = await fetch(SB_URL + '/storage/v1/object/icons/' + key, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'image/png', 'x-upsert': 'true', 'cache-control': '60' }, body: blob });
+      const r = await fetch(SB_URL + '/storage/v1/object/icons/' + key, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'image/png', 'x-upsert': 'true', 'cache-control': '31536000' }, body: blob });
       if (!r.ok) throw new Error(await r.text());
       this.setState(s => ({ icons: { ...(s.icons || {}), [key]: String(Date.now()) } }));
     } catch (e) { alert('이미지 업로드에 실패했어요. Supabase 이미지 저장 공간 설정을 확인해 주세요.\n' + (e.message || '')); }
@@ -7928,7 +7964,7 @@ class Component extends DCLogic {
     this._chalDn = dn;
     if (!this._slotIcoLoading) { this._slotIcoLoading = true; (async () => { for (const f of ['image-slots.state.json', '.image-slots.state.json']) { try { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) continue; const j = await r.json(), S = j.slots || j, o = {}; Object.keys(S).forEach(k => { const v = S[k]; const u = typeof v === 'string' ? v : v && v.u; if (u) o[k] = u; }); this.setState({ slotIcons: o }); return; } catch (e) {} } })(); }
     const SI = this.state.slotIcons || {};
-    const icoOf = ik => { const id = ik.slot, iv = (this.state.icons || {})[ik.key]; if (iv) return SB_URL + '/storage/v1/object/public/icons/' + ik.key + '?v=' + encodeURIComponent(iv); return SI[id] || ''; };
+    const icoOf = ik => { const id = ik.slot, iv = (this.state.icons || {})[ik.key]; if (iv) return this.icoUrl(ik.key, iv); return SI[id] || ''; };
     const icoKey = r => { const nk = r.name.replace(/\s*\((만|억)\)\s*$/, '').split(' · ')[0].replace(/\s+/g, ''), slot = 'icon-' + ({ '도미네이트펜던트': '도미네이터펜던트', '블랙빈마크깡통': '블빈마깡통', '파풀라투스마크깡통': '파풀마깡통' }[nk] || nk); return { slot, key: this.iconKey(slot) }; };
     let chalShot = { title: '', unit: '억', cols: '', cards: [], grid: true, list: false, items: [] };
     if (shot && shot.list) {
@@ -8494,7 +8530,7 @@ class Component extends DCLogic {
             const curSet = g === '환산별템세팅' && setLvNow ? ((this.state.itemSets || {})[setLvNow] || defSet(setLvNow)) : null;
             const SA = !!this.state.admin;
             const updSet = fn => { const all = JSON.parse(JSON.stringify(this.state.itemSets || {})); const d = all[setLvNow] || defSet(setLvNow); fn(d); all[setLvNow] = d; this.saveItemSet(all); };
-            const icon = slotId => { const ik = this.iconKey(slotId), iv = (this.state.icons || {})[ik]; return { slotId, hasIcon: !!iv, noIcon: !iv, iconSrc: iv ? SB_URL + '/storage/v1/object/public/icons/' + ik + '?v=' + encodeURIComponent(iv) : '', canUpload: SA, onIcon: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.uploadIcon(slotId, f); } }; };
+            const icon = slotId => { const ik = this.iconKey(slotId), iv = (this.state.icons || {})[ik]; return { slotId, hasIcon: !!iv, noIcon: !iv, iconSrc: iv ? this.icoUrl(ik, iv) : '', canUpload: SA, onIcon: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.uploadIcon(slotId, f); } }; };
             const setData = curSet && curSet.groups, avgData = curSet && curSet.avg;
             const setAvgVals = { setView: !SA, setEdit: SA, setMsg: this.state.setMsg || '', setHasAvg: !!avgData && (SA || avgData.length > 0),
               setAvgAdd: () => updSet(d => { d.avg.push({ label: '', val: '', id: 'a' + Date.now() }); }),
@@ -8763,18 +8799,21 @@ class Component extends DCLogic {
     const unitOf = it => unitMap.has(it) ? unitMap.get(it) : ownUnit(it);
     const rows = data.items.map(it => {
       const cur = num(it.values[n - 1]), prev = num(it.values[n - 2]);
-      let deltaText = '–', deltaColor = '#9a9ca1';
+      let deltaText = '–', deltaColor = '#9a9ca1', deltaPct = '';
       if (cur !== null && prev !== null) {
         const d = Math.round((cur - prev) * 100) / 100;
         const dt = a => a >= 100 ? String(Math.round(a)) : a.toFixed(1);
         if (d > 0) { deltaText = '▲ ' + dt(d); deltaColor = upColor; }
         else if (d < 0) { deltaText = '▼ ' + dt(Math.abs(d)); deltaColor = downColor; }
         else deltaText = '0.0';
+        // 등락률(%): 지난주 대비, 100% 이상은 소수점 없이
+        if (prev !== 0) { const p = (cur - prev) / prev * 100, ap = Math.abs(p); deltaPct = (p > 0 && d ? '+' : p < 0 && d ? '-' : '') + (d ? (ap >= 100 ? String(Math.round(ap)) : ap.toFixed(1)) : '0.0') + '%'; }
       }
       const vs = it.values.slice(last4);
       const vals = vs.map((v, i) => {
         const latest = i === vs.length - 1;
-        return { text: fmt(v), size: latest ? '23px' : '19px', weight: latest ? 700 : 500, color: latest ? (dk ? 'oklch(0.9 0.08 85)' : '#1b1c1f') : (dk ? '#8d8c88' : '#6b6d73') };
+        const tx = fmt(v), lg = String(tx).length >= 5;
+        return { text: tx, size: latest ? (lg ? '22px' : '25px') : (lg ? '19px' : '22px'), weight: latest ? 700 : 500, color: latest ? (dk ? 'oklch(0.9 0.08 85)' : '#1b1c1f') : (dk ? '#8d8c88' : '#6b6d73') };
       });
       const sel = this.state.selected === it.id;
       const sv = rmSpark.map(r => ((r.vals || {})[it.id] ?? '')).concat(vs);
@@ -8784,8 +8823,8 @@ class Component extends DCLogic {
         const l = pt[pt.length - 1]; return { sparkPath: pt.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '), sparkX: l[0].toFixed(1), sparkY: l[1].toFixed(1), sparkR: 3 }; })();
       const nk = (it.name || '').replace(UNIT_RE, '').replace(/\s+/g, '');
       const slotId = 'icon-' + ({ '도미네이트펜던트': '도미네이터펜던트' }[nk] || nk || it.id), ik = this.iconKey(slotId), iv = (this.state.icons || {})[ik];
-      return { id: it.id, unit: unitOf(it), slotId, hasIcon: !!iv, noIcon: !iv, iconSrc: iv ? SB_URL + '/storage/v1/object/public/icons/' + ik + '?v=' + encodeURIComponent(iv) : '',
-        canUpload: !!this.state.admin, onIcon: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.uploadIcon(slotId, f); }, name: (it.name || '').replace(UNIT_RE, ''), vals, deltaText, deltaColor,
+      return { id: it.id, unit: unitOf(it), slotId, hasIcon: !!iv, noIcon: !iv, iconSrc: iv ? this.icoUrl(ik, iv) : '',
+        canUpload: !!this.state.admin, onIcon: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.uploadIcon(slotId, f); }, name: (it.name || '').replace(UNIT_RE, ''), vals, deltaText, deltaColor, deltaPct,
         bg: sel ? (dk ? '#1d1c19' : 'oklch(0.96 0.02 255)') : 'transparent', nameColor: sel ? (dk ? 'oklch(0.86 0.12 85)' : 'oklch(0.4 0.17 255)') : (dk ? '#e7e6e2' : '#1b1c1f'),
         ...spark, sparkColor: deltaColor,
         onSelect: () => this.setState(s => ({ selected: s.selected === it.id ? null : it.id })) };
@@ -8996,7 +9035,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 276,
+      isAdmin: admin, appVer: 277,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
