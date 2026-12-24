@@ -4443,7 +4443,7 @@ const HEXAMARK = { 'img/hexa-pathfinder.png': { w: 983, h: 780, m: [...[[70,18],
 Object.entries(HEXAPLUS).forEach(([k, [w, h, m]]) => { HEXAMARK[k] = { w, h, m: m.map(([x, y]) => ['+', x, y]) }; });
 const HEXASTAT = { '아델': [
   { name: '본서버', cores: [['공/마', '크뎀', '주스탯'], ['크뎀', '공/마', '주스탯'], ['주스탯', '크뎀', '공/마']] },
-  { name: '챌린저스서버', cores: [['보공', '주스탯', '공/마'], ['공/마', '주스탯', '보공'], ['주스탯', '공/마', '보공']] },
+  { name: '챌린저스서버', cores: [['보공', '주스탯', '공/마'], ['크뎀', '주스탯', '보공'], ['주스탯', '크뎀', '공/마'], ['공/마', '크뎀', '보공']] },
 ] };
 const HYPERSTAT = { '아델': [
   { name: '보스용', lv: [260, 262, 264, 266, 268, 270, 272, 274, 276, 278, 280], rows: [
@@ -8554,6 +8554,18 @@ class Component extends DCLogic {
               (hs || []).forEach(i => { if (lv[i] == null || lv[i] >= 6) return; const c = BYC[lv[i]]; if (u0 + c > tot) return; u0 += c; lv[i]++; hh.push({ i, cum: u0 }); });
               return Array.from({ length: byWN }, (_, w) => { const cap = per * (w + 1), l = BYS.map(() => 0); let u = 0; hh.forEach(x => { if (x.cum <= cap) { l[x.i]++; u = x.cum; } });
                 return { label: (w + 1) + '주차', pts: u + ' / ' + cap, ptsColor: '#6a6c71', bg: 'oklch(0.93 0.035 245)', fg: '#2a2b2f', cellBg: '#fff', cells: l.map(n => n ? String(n) : '') }; }); };
+            // 자동 추천: 남는 포인트가 있으면, 원래 일정을 하나도 늦추지 않는 선에서 뒤 항목을 앞 주로 당겨 찍기
+            const fillAhead = (hs, per) => { const tot = per * byWN;
+              const sched = o => { const lv = {}, wk = {}; let u = 0; o.forEach(i => { const L = lv[i] || 0; if (L >= 6) return; const c = BYC[L]; if (u + c > tot) return; u += c; lv[i] = L + 1; wk[i + ':' + L] = Math.ceil(u / per); }); return wk; };
+              let cur = (hs || []).slice(), base = sched(cur);
+              for (let guard = 0; guard < 200; guard++) { let moved = false;
+                for (let p = 1; p < cur.length && !moved; p++) { const seen = new Set();
+                  for (let j = p + 1; j < cur.length; j++) { const i = cur[j]; if (seen.has(i)) continue; seen.add(i); if (cur.slice(p, j).includes(i)) continue;
+                    const nx = cur.slice(0, p).concat([i], cur.slice(p, j), cur.slice(j + 1)), nw = sched(nx); let ok = true, better = false;
+                    for (const k in base) { if (!(k in nw) || nw[k] > base[k]) { ok = false; break; } if (nw[k] < base[k]) better = true; }
+                    if (ok && better) { cur = nx; base = nw; moved = true; break; } } }
+                if (!moved) break; }
+              return cur; };
             gv.byWkHead = byUseG ? ['솔에르다', '몬컬', '몬파', '아케인', '그란디스', '유니온'] : ['공/마', '보공', '방무', '올스탯', '벞지', '크확', '일몹뎀', '아케인', '어센틱', '경험치'];
             gv.byWeeks = weeksOf(hIdx, byPer);
             const byVw = this.state['byView' + bySfx] === undefined ? bySv[0] : bySv.find(x => x.name === this.state['byView' + bySfx]);
@@ -8637,7 +8649,7 @@ class Component extends DCLogic {
             const bjName = this.state.byJob || (() => { try { return localStorage.getItem(KEY + ':byJob'); } catch (e) { return null; } })(), bjD = BYJOB[bjName];
             if (bjD) { const tot = 25 * byWN;
               Object.assign(gv, { byJobTot: tot, byJobNote: bjD.note,
-                byJobSets: bjD.sets.map(s => { const r = byAutoHist(s.wt, s.rq, tot); return { title: s.title, used: r.used, weeks: weeksOf(r.hs, 25) }; }) }); }
+                byJobSets: bjD.sets.map(s => { const r = byAutoHist(s.wt, s.rq, tot); return { title: s.title, used: r.used, weeks: weeksOf(fillAhead(r.hs, 25), 25) }; }) }); }
             gv._bjHas = !!bjD; gv.byJobSave = () => this.byJobSave(byTrain ? '대추야자드링크' : (bjName || '직업'), byTrain ? '' : bjName); gv.byJobSaveLabel = this._byJobBusy ? this._byJobBusy : '이미지 저장'; gv.byJobSaveAll = () => this.byJobSaveAll(JG.flatMap(x => x[1]).filter(j => BYJOB[j])); gv.byJobSaveAllLabel = this._byJobBusy ? this._byJobBusy : '전체 직업 저장';
             gv.byJobBoxTitle = byTrain ? '대추야자 드링크 추천' : '선인장 드링크 추천';
             if (byTrain) { const tot = 25 * byWN;
@@ -8645,7 +8657,7 @@ class Component extends DCLogic {
                 byJobSets: [{ title: '몬파4 아케인4', pre: [['몬스터파크', 4], ['아케인 일퀘', 4]], wt: { '몬스터파크': '500', '그란디스 일퀘': '100', '솔 에르다': '20', '몬스터 컬렉션': '1', '아케인 일퀘:max': 4 } },
                   { title: '444', pre: [['몬스터파크', 4], ['아케인 일퀘', 4], ['그란디스 일퀘', 4]], wt: { '몬스터파크': '500', '아케인 일퀘': '100', '그란디스 일퀘': '80', '솔 에르다': '20', '몬스터 컬렉션': '1' } },
                   { title: '몬파 우선', wt: { '몬스터파크': '3000', '그란디스 일퀘': '30', '아케인 일퀘': '100', '솔 에르다': '5', '유니온 코인': '1', '몬스터 컬렉션': '2' } },
-                  { title: '균등', wt: { '몬스터파크': '4000', '그란디스 일퀘': '300', '아케인 일퀘': '1300', '솔 에르다': '20', '유니온 코인': '1', '몬스터 컬렉션': '2' } }].map(s => { const r = byAutoHist(s.wt, {}, tot, s.pre); return { title: s.title, used: r.used, weeks: weeksOf(r.hs, 25) }; }) }); }
+                  { title: '균등', wt: { '몬스터파크': '4000', '그란디스 일퀘': '300', '아케인 일퀘': '1300', '솔 에르다': '20', '유니온 코인': '1', '몬스터 컬렉션': '2' } }].map(s => { const r = byAutoHist(s.wt, {}, tot, s.pre); return { title: s.title, used: r.used, weeks: weeksOf(fillAhead(r.hs, 25), 25) }; }) }); }
             if (g === '보약' && !this._charPre) { this._charPre = Object.values(HEXA).map(([h]) => { const s = h.replace(/^img\/hexa-|\.png$/g, ''), im = new Image();
               im.src = 'img/char-' + s + ('angelicbuster blaster cadena darkknight demonavenger demonslayer dualblade flamewizard kaiser lara mechanic mihile pathfinder shadower soulmaster striker viper xenon'.split(' ').includes(s) ? '.webp' : '.png'); return im; }); }
             gv.byH1Img = byT === '직업' && bjD && (() => { const h = (HEXA[bjName] || [])[0]; if (!h) return ''; const s = h.replace(/^img\/hexa-|\.png$/g, '');
@@ -8985,7 +8997,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 275,
+      isAdmin: admin, appVer: 276,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
