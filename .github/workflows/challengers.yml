@@ -1,0 +1,40 @@
+name: challengers
+on:
+  schedule:
+    # 한국시간 매일 10:37 (cron은 UTC = 한국시간 - 9시간), 실패 대비 13:37 한 번 더
+    - cron: '37 1 * * *'
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '집계 날짜 (비우면 어제)'
+        required: false
+        default: ''
+      force:
+        description: '이미 수집된 날도 다시 집계'
+        type: boolean
+        default: false
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: ch_cache.json
+          key: ch-cache-${{ github.run_id }}
+          restore-keys: ch-cache-
+      - run: node scripts/challengers.mjs
+        env:
+          NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DATE: ${{ inputs.date }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ch_cache.json
+          key: ch-cache-${{ github.run_id }}
