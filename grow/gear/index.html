@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <base href="/">
@@ -21,6 +21,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "대장메린이", "alternateName": ["대장메린", "메이플 경매장 시세", "mapleauction"], "url": "https://mapleauction.kr/", "inLanguage": "ko-KR", "publisher": {"@type": "Person", "name": "대장메린이"}}</script>
 <meta property="og:url" content="https://mapleauction.kr/grow/gear/">
 <script src="./support.js"></script>
+<meta property="og:image" content="https://mapleauction.kr/img/og-default.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 </head>
 <body>
 <x-dc>
@@ -150,6 +151,8 @@ main[data-dk="1"] [data-m="rng"] > span:nth-child(3){color:#8d8c88!important;}
       <sc-for list="{{ areas }}" as="a" hint-placeholder-count="3">
         <button data-m="areab" onClick="{{ a.onClick }}" style="padding:9px 20px;border:none;border-radius:9px;background:{{ a.bg }};color:{{ a.color }};font-family:inherit;font-size:16px;font-weight:{{ a.fw }};cursor:pointer;display:flex;align-items:baseline;gap:4px;white-space:nowrap;" style-hover="opacity:0.9;">{{ a.label }}<sc-if value="{{ a.beta }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;letter-spacing:0.04em;color:oklch(0.78 0.12 255);">beta</span></sc-if><sc-if value="{{ a.soon }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;opacity:0.75;">준비중</span></sc-if></button>
       </sc-for>
+      <a href="/article/" style="padding:9px 16px;border-radius:9px;color:oklch(0.85 0.03 260);font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap;" style-hover="opacity:0.9;">공략 글</a>
+      <a href="/guide/" style="padding:9px 16px;border-radius:9px;color:oklch(0.85 0.03 260);font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap;" style-hover="opacity:0.9;">직업 가이드</a>
     </nav>
     <div style="margin-left:auto;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;">
       <sc-if value="{{ liveShow }}" hint-placeholder-val="{{ false }}">
@@ -4127,7 +4130,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
 <p style="margin:0;"><a href="/article/weekly-price-2026-12-25/">주간 시세 리포트(12/25)</a> · <a href="/article/challengers-s5-openrun/">챌린저스 시즌5 오픈런 가이드</a> · <a href="/article/special-drink/">스페셜 드링크(보약) 공략</a> · <a href="/article/after-260/">260레벨 이후 할 일</a> · <a href="/article/aran-guide/">아란 올인원 공략</a> · <a href="/article/mechanic-guide/">메카닉 올인원 공략</a> · <a href="/article/nightlord-guide/">나이트로드 올인원 공략</a> · <a href="/article/lethe-guide/">레테 올인원 공략</a> · <a href="/article/bishop-guide/">비숍 올인원 공략</a> · <a href="/article/dualblade-guide/">듀얼블레이드 올인원 공략</a> · <a href="/article/hero-guide/">히어로 올인원 공략</a> · <a href="/article/bluearchive-collab/">블루아카이브 콜라보 공략</a> · <a href="/article/hyper-burning-booster-setting/">하이퍼 버닝 부스터 템세팅 · 육성</a> · <a href="/article/hyper-burning-hunting/">하이퍼 버닝 대비 사냥 가이드</a></p>
 <h3 style="font-size:16px;color:#2a2b2f;margin:14px 0 6px;"><a href="/guide/">직업별 가이드</a></h3>
 <p style="margin:0;"><b>모험가 전사</b> <a href="/guide/hero/">히어로</a> · <a href="/guide/paladin/">팔라딘</a> · <a href="/guide/darkknight/">다크나이트</a><br><b>모험가 마법사</b> <a href="/guide/archmagefp/">아크메이지(불,독)</a> · <a href="/guide/archmageil/">아크메이지(썬,콜)</a> · <a href="/guide/bishop/">비숍</a><br><b>모험가 궁수</b> <a href="/guide/bowmaster/">보우마스터</a> · <a href="/guide/sniper/">신궁</a> · <a href="/guide/pathfinder/">패스파인더</a><br><b>모험가 도적</b> <a href="/guide/nightlord/">나이트로드</a> · <a href="/guide/shadower/">섀도어</a> · <a href="/guide/dualblade/">듀얼블레이드</a><br><b>모험가 해적</b> <a href="/guide/viper/">바이퍼</a> · <a href="/guide/captain/">캡틴</a> · <a href="/guide/cannonmaster/">캐논마스터</a><br><b>시그너스 기사단</b> <a href="/guide/soulmaster/">소울마스터</a> · <a href="/guide/mihile/">미하일</a> · <a href="/guide/flamewizard/">플레임위자드</a> · <a href="/guide/windbreaker/">윈드브레이커</a> · <a href="/guide/nightwalker/">나이트워커</a> · <a href="/guide/striker/">스트라이커</a><br><b>레지스탕스</b> <a href="/guide/blaster/">블래스터</a> · <a href="/guide/battlemage/">배틀메이지</a> · <a href="/guide/wildhunter/">와일드헌터</a> · <a href="/guide/mechanic/">메카닉</a> · <a href="/guide/xenon/">제논</a> · <a href="/guide/demonslayer/">데몬슬레이어</a> · <a href="/guide/demonavenger/">데몬어벤져</a><br><b>영웅</b> <a href="/guide/aran/">아란</a> · <a href="/guide/evan/">에반</a> · <a href="/guide/luminous/">루미너스</a> · <a href="/guide/mercedes/">메르세데스</a> · <a href="/guide/phantom/">팬텀</a> · <a href="/guide/eunwol/">은월</a><br><b>노바</b> <a href="/guide/kaiser/">카이저</a> · <a href="/guide/kain/">카인</a> · <a href="/guide/cadena/">카데나</a> · <a href="/guide/angelicbuster/">엔젤릭버스터</a><br><b>레프</b> <a href="/guide/adele/">아델</a> · <a href="/guide/illium/">일리움</a> · <a href="/guide/khali/">칼리</a> · <a href="/guide/ark/">아크</a><br><b>아니마</b> <a href="/guide/lara/">라라</a> · <a href="/guide/hoyoung/">호영</a> · <a href="/guide/ren/">렌</a><br><b>기타</b> <a href="/guide/zero/">제로</a> · <a href="/guide/kinesis/">키네시스</a> · <a href="/guide/lethe/">레테</a></p>
-<p style="margin:14px 0 0;"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/contact.html">문의하기</a> · 게임 데이터의 저작권은 NEXON에 있습니다.</p>
+<p style="margin:14px 0 0;"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/contact.html">문의하기</a> · <a href="/terms.html">이용약관</a> · 게임 데이터의 저작권은 NEXON에 있습니다.</p>
 </footer><!--/SEO-FOOTER-->
 
 
@@ -9038,7 +9041,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 280,
+      isAdmin: admin, appVer: 281,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
