@@ -1,0 +1,26 @@
+name: skillicon
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: '직업 이름 (예: 호영)'
+        required: true
+        default: '호영'
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/skillicon.mjs
+        env:
+          NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
+          JOB: ${{ github.event.inputs.job }}
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add img/api-skill
+          git diff --cached --quiet || (git commit -m "스킬 아이콘 받기: ${{ github.event.inputs.job }}" && git push)
