@@ -39,7 +39,7 @@ for (const c of [...new Set(['영웅-' + JOB, '아니마-' + JOB, JOB + '-' + JO
       const s = await api('/character/skill', { ocid: id.ocid, character_skill_grade: g });
       for (const k of ((s && s.character_skill) || [])) {
         if (!k.skill_icon || skills[k.skill_name]) continue;
-        skills[k.skill_name] = { icon: k.skill_icon, grade: g, desc: (k.skill_description || '').slice(0, 300) };
+        skills[k.skill_name] = { icon: k.skill_icon, grade: g, level: k.skill_level, desc: k.skill_description || '', effect: k.skill_effect || '', effectNext: k.skill_effect_next || '' };
       }
     }
   }
@@ -57,7 +57,7 @@ for (const [name, v] of Object.entries(skills)) {
     const r = await fetch(v.icon);
     if (!r.ok) throw new Error(r.status);
     fs.writeFileSync(`${dir}/${file}`, Buffer.from(await r.arrayBuffer()));
-    list.push({ name, file, grade: v.grade, desc: v.desc });
+    list.push({ name, file, grade: v.grade, level: v.level, desc: v.desc, effect: v.effect, effectNext: v.effectNext });
   } catch (e) { console.log('아이콘 받기 실패', name); }
 }
 fs.writeFileSync(`${dir}/index.json`, JSON.stringify({ job: JOB, date, count: list.length, list }, null, 1));
