@@ -25,19 +25,21 @@ async function api(path, params) {
 
 const date = new Date(Date.now() + 9 * 3600e3 - 86400e3).toISOString().slice(0, 10);
 const GRADES = ['0', '1', '1.5', '2', '2.5', '3', '4', 'hyperpassive', 'hyperactive', '5', '6'];
+const API_CLASS = { '듀얼블레이드': '듀얼블레이더' }; // 넥슨 API 직업 이름이 다른 경우
 const pngW = b => b.length > 24 && b.readUInt32BE(12) === 0x49484452 ? b.readUInt32BE(16) : 0;
 const jobs = JOBIN === '전체' ? Object.keys(SLUGS) : JOBIN.split(',').map(x => x.trim()).filter(Boolean);
 const report = [];
 for (const JOB of jobs) {
   const SLUG = SLUGS[JOB]; if (!SLUG) { console.log('모르는 직업: ' + JOB); report.push(JOB + ': 모르는 직업'); continue; }
+  const AJ = API_CLASS[JOB] || JOB;
   const skills = {}; let got = 0;
-  for (const c of [...new Set(['영웅-' + JOB, '아니마-' + JOB, JOB + '-' + JOB, '레프-' + JOB, '노바-' + JOB, '기사단-' + JOB, '모험가-' + JOB, '마법사-' + JOB, '전사-' + JOB, '궁수-' + JOB, '도적-' + JOB, '해적-' + JOB, '레지스탕스-' + JOB, '데몬-' + JOB, '제논-' + JOB, '초월자-' + JOB, '프렌즈 월드-' + JOB])]) {
+  for (const c of [...new Set(['영웅-' + AJ, '아니마-' + AJ, AJ + '-' + AJ, '레프-' + AJ, '노바-' + AJ, '기사단-' + AJ, '모험가-' + AJ, '마법사-' + AJ, '전사-' + AJ, '궁수-' + AJ, '도적-' + AJ, '해적-' + AJ, '레지스탕스-' + AJ, '데몬-' + AJ, '제논-' + AJ, '초월자-' + AJ, '프렌즈 월드-' + AJ])]) {
     if (got >= 1) break;
     const rk = await api('/ranking/overall', { date, class: c, page: 1 });
     for (const x of ((rk && rk.ranking) || []).slice(0, 10)) {
       if (got >= 1) break;
       const id = await api('/id', { character_name: x.character_name }); if (!id || !id.ocid) continue;
-      const b = await api('/character/basic', { ocid: id.ocid }); if (!b || b.character_class !== JOB) continue;
+      const b = await api('/character/basic', { ocid: id.ocid }); if (!b || b.character_class !== AJ) continue;
       got++; console.log(`${JOB} 확인: ${x.character_name} Lv.${b.character_level}`);
       for (const g of GRADES) {
         const s = await api('/character/skill', { ocid: id.ocid, character_skill_grade: g });
@@ -54,17 +56,16 @@ for (const JOB of jobs) {
   fs.mkdirSync(dir, { recursive: true });
   // 이전에 받은 아이콘(정상 32×32)을 이름별로 기억
   const old = {};
-  try { for (const o of JSON.parse(fs.readFileSync(`${dir}/index.json`, 'utf8')).list || []) { try { const bb = fs.readFileSync(`${dir}/${o.file}`); if (pngW(bb) === 32) old[o.name] = bb; } catch (e) {} } } catch (e) {}
+  try { for (const o of JSON.parse(fs.readFileSync(`${dir}/index.json`, 'utf8')).list || []) { if (!o.file) continue; try { const bb = fs.readFileSync(`${dir}/${o.file}`); if (pngW(bb) === 32) old[o.name] = bb; } catch (e) {} } } catch (e) {}
   const list = []; let n = 0, bad = 0;
   for (const [name, v] of Object.entries(skills)) {
     n++;
     const file = `${String(n).padStart(3, '0')}.png`;
     let buf = null;
-    try { const r = await fetch(v.icon); if (r.ok) buf = Buffer.from(await r.arrayBuffer()); } catch (e) {}
+    for (let t = 0; t < 4 && !(buf && pngW(buf) === 32); t++) { if (t) await sleep(1500 * t); try { const r = await fetch(v.icon + (t ? (v.icon.includes('?') ? '&' : '?') + 'r=' + t : '')); if (r.ok) buf = Buffer.from(await r.arrayBuffer()); } catch (e) {} }
     if (!buf || pngW(buf) !== 32) { bad++; buf = old[name] || null; }
-    if (!buf) { console.log('아이콘 없음', JOB, name); continue; }
-    fs.writeFileSync(`${dir}/${file}`, buf);
-    list.push({ name, file, grade: v.grade, level: v.level, desc: v.desc, effect: v.effect, effectNext: v.effectNext });
+    if (buf) fs.writeFileSync(`${dir}/${file}`, buf); else console.log('아이콘 없음', JOB, name);
+    list.push({ name, file: buf ? file : '', grade: v.grade, level: v.level, desc: v.desc, effect: v.effect, effectNext: v.effectNext });
   }
   fs.writeFileSync(`${dir}/index.json`, JSON.stringify({ job: JOB, date, count: list.length, list }, null, 1));
   console.log(`${JOB} 스킬 아이콘 ${list.length}개 저장 → ${dir} (이미지 없음 그림 ${bad}개)`);
