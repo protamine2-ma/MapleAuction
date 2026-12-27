@@ -3927,9 +3927,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
             </sc-for>
             <sc-for list="{{ line.dots }}" as="p" hint-placeholder-count="12">
               <span style="position:absolute;left:{{ p.left }};top:{{ p.top }};width:{{ p.size }};height:{{ p.size }};transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:2.5px solid oklch(0.48 0.17 255);box-sizing:border-box;"></span>
-              <sc-if value="{{ p.showVal }}" hint-placeholder-val="{{ true }}">
-                <span style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,-150%);font-size:14px;font-weight:{{ p.weight }};color:#3a3c41;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ p.value }}</span>
-              </sc-if>
+              <sc-if value="{{ p.showVal }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ p.noHov }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,-150%);font-size:14px;font-weight:{{ p.weight }};color:#3a3c41;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ p.value }}</span></sc-if></sc-if><span onMouseEnter="{{ p.onEnter }}" onMouseLeave="{{ p.onLeave }}" style="position:absolute;left:{{ p.left }};top:{{ p.top }};width:28px;height:40px;transform:translate(-50%,-50%);cursor:pointer;z-index:2;"></span><sc-if value="{{ p.hov }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,calc(-100% - 12px));display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:4px 9px;border-radius:7px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,0.2);white-space:nowrap;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums;"><span style="font-size:11px;font-weight:700;color:#6b6d73;">{{ p.date }}</span><span style="font-size:15px;font-weight:800;color:oklch(0.36 0.17 255);">{{ p.value }}</span></span></sc-if>
             </sc-for>
           </div>
           <div style="position:relative;height:20px;">
@@ -4063,9 +4061,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
           </sc-for>
           <sc-for list="{{ line.dots }}" as="p" hint-placeholder-count="12">
             <span style="position:absolute;left:{{ p.left }};top:{{ p.top }};width:{{ p.size }};height:{{ p.size }};transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:2.5px solid oklch(0.48 0.17 255);box-sizing:border-box;" data-dk="dot"></span>
-            <sc-if value="{{ p.showVal }}" hint-placeholder-val="{{ true }}">
-              <span style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,-150%);font-size:14px;font-weight:{{ p.weight }};color:#3a3c41;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ p.value }}</span>
-            </sc-if>
+            <sc-if value="{{ p.showVal }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ p.noHov }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,-150%);font-size:14px;font-weight:{{ p.weight }};color:#3a3c41;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ p.value }}</span></sc-if></sc-if><span onMouseEnter="{{ p.onEnter }}" onMouseLeave="{{ p.onLeave }}" style="position:absolute;left:{{ p.left }};top:{{ p.top }};width:28px;height:40px;transform:translate(-50%,-50%);cursor:pointer;z-index:2;"></span><sc-if value="{{ p.hov }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,calc(-100% - 12px));display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:4px 9px;border-radius:7px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,0.2);white-space:nowrap;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums;"><span style="font-size:11px;font-weight:700;color:#6b6d73;">{{ p.date }}</span><span style="font-size:15px;font-weight:800;color:oklch(0.36 0.17 255);">{{ p.value }}</span></span></sc-if>
           </sc-for>
         </div>
         <div style="position:relative;height:18px;">
@@ -8949,7 +8945,7 @@ class Component extends DCLogic {
       const many = hist.length > 13;
       const maxV = nums.length ? Math.max(...nums) : null, minV = nums.length ? Math.min(...nums) : null;
       const step = Math.ceil(hist.length / 13);
-      hist.forEach((h, i) => { const v = num(h.v); if (v !== null) { const last = i === hist.length - 1; const showVal = !many || last || v === maxV || v === minV; dots.push({ showVal, x: xAt(i).toFixed(1), y: yAt(v).toFixed(1), left: pct(xAt(i), 600), top: pct(yAt(v), 300), value: fmt(v), size: last ? '12px' : '9px', weight: last ? 700 : 500 }); } });
+      hist.forEach((h, i) => { const v = num(h.v); if (v !== null) { const last = i === hist.length - 1; const showVal = !many || last || v === maxV || v === minV; dots.push({ showVal, x: xAt(i).toFixed(1), y: yAt(v).toFixed(1), left: pct(xAt(i), 600), top: pct(yAt(v), 300), value: fmt(v), size: last ? '12px' : '9px', weight: last ? 700 : 500, date: h.date, hov: this.state.lineHov === i, noHov: this.state.lineHov !== i, onEnter: () => this.setState({ lineHov: i }), onLeave: () => this.setState(st => st.lineHov === i ? { lineHov: null } : null) }); } });
       const ticks = [0, 1, 2, 3, 4].map(k => lo + (hi - lo) * k / 4);
       line = {
         ...(() => {
@@ -9137,7 +9133,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 289,
+      isAdmin: admin, appVer: 290,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
