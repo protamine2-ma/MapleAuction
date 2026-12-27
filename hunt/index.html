@@ -3717,6 +3717,43 @@ create policy "관리자만 보기" on visits for select to authenticated using 
       </div>
     </section>
 
+    <sc-if value="{{ popChChartHas }}" hint-placeholder-val="{{ false }}">
+    <section style="min-width:0;background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 style="margin:0;font-size:17px;font-weight:700;">챌린저스 인구 추이 · {{ popChDays }}일</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;">
+          <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:3px;background:oklch(0.55 0.2 330);"></span>챌린저스 전체 {{ popChLatest }}</span>
+        </div>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:600/280;">
+        <svg viewBox="0 0 600 280" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">
+          <path d="{{ popChChart.gridPath }}" stroke="#ececea" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"></path>
+          <path d="{{ popChChart.A }}" fill="oklch(0.55 0.2 330 / 0.10)"></path>
+          <polyline points="{{ popChChart.P }}" fill="none" stroke="oklch(0.55 0.2 330)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+        </svg>
+        <sc-for list="{{ popChChart.dots }}" as="p" hint-placeholder-count="4">
+          <span style="position:absolute;left:{{ p.left }};top:{{ p.top }};width:{{ p.r }};height:{{ p.r }};transform:translate(-50%,-50%);border-radius:50%;background:{{ p.bg }};border:2px solid oklch(0.55 0.2 330);box-sizing:border-box;"></span>
+          <span onMouseEnter="{{ p.onEnter }}" onMouseLeave="{{ p.onLeave }}" style="position:absolute;left:{{ p.left }};top:{{ p.top }};width:16px;height:36px;transform:translate(-50%,-50%);cursor:pointer;z-index:2;"></span>
+          <sc-if value="{{ p.show }}" hint-placeholder-val="{{ false }}">
+          <span style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,calc(-100% - 10px));display:flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;z-index:3;padding:2px 6px;border-radius:6px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.18);">
+            <span style="font-size:10px;font-weight:700;color:#6b6d73;">{{ p.date }}</span>
+            <span style="font-size:{{ p.fs }};font-weight:{{ p.fw }};color:{{ p.tc }};">{{ p.val }}</span>
+            <span style="font-size:10px;font-weight:700;color:{{ p.cc }};">{{ p.chg }}</span>
+          </span>
+          </sc-if>
+        </sc-for>
+        <sc-for list="{{ popChChart.grid }}" as="g" hint-placeholder-count="5">
+          <span style="position:absolute;left:0;top:{{ g.top }};width:{{ g.w }};transform:translateY(-50%);text-align:right;font-size:11px;color:#6b6d73;font-variant-numeric:tabular-nums;">{{ g.label }}</span>
+        </sc-for>
+      </div>
+      <div style="position:relative;height:16px;">
+        <sc-for list="{{ popChChart.xl }}" as="x" hint-placeholder-count="6">
+          <span style="position:absolute;left:{{ x.left }};transform:translateX(-50%);font-size:12px;color:#6b6d73;white-space:nowrap;">{{ x.label }}</span>
+        </sc-for>
+      </div>
+      <div style="font-size:12px;color:#6b6d73;">매일 집계 · 도전자 세트 착용 활동 캐릭터 수 (최근 60일)</div>
+    </section>
+    </sc-if>
 
     </div>
     </div>
@@ -5487,7 +5524,24 @@ class Component extends DCLogic {
         share: o.tot && b != null ? (b / o.tot * 100).toFixed(1) + '%' : '100%',
         dColor: d > 0 ? up : d < 0 ? down : '#6b6d73', dot: o.color || 'transparent', weight: o.total ? 800 : 600, bg: o.bg || '#fff' };
     };
-    let chTable = [], chInfo = { a: '', b: '', aS: '', bS: '', opts: [] };
+    let chTable = [], chInfo = { a: '', b: '', aS: '', bS: '', opts: [] }, chChart = null, chLatest = '', chDays = 0;
+    const lineChart = (ds, sv, hovKey, col, tcol) => {
+      const m = ds.length, mx = Math.max(1, ...sv), mn = Math.min(...sv);
+      const raw = Math.max(1, mx - mn) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= raw);
+      const top = Math.ceil((mx + step * 0.6) / step) * step, bot = Math.max(0, Math.floor((mn - step * 0.6) / step) * step);
+      const X0 = 70, X1 = 570, Y0 = 30, Y1 = 260;
+      const xAt = i => m === 1 ? (X0 + X1) / 2 : X0 + (X1 - X0) * i / (m - 1);
+      const yAt = v => Y1 - (v - bot) / (top - bot) * (Y1 - Y0);
+      const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
+      const ticks = []; for (let v = bot; v <= top + 1e-9; v += step) ticks.push(v);
+      const xl = [], every = Math.max(1, Math.ceil(m / 8));
+      ds.forEach((d, i) => { if ((m - 1 - i) % every) return; const [, mm, dd] = d.split('-').map(Number); xl.push({ left: pc(xAt(i), 600), label: mm + '/' + dd }); });
+      return { col, grid: ticks.map(v => ({ top: pc(yAt(v), 280), label: fmtN(v), w: pc(X0 - 8, 600) })), gridPath: ticks.map(v => 'M' + X0 + ' ' + yAt(v).toFixed(1) + 'H' + X1).join(' '), xl,
+        P: sv.map((v, i) => xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1)).join(' '),
+        A: 'M' + xAt(0).toFixed(1) + ' ' + Y1 + ' L' + sv.map((v, i) => xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1)).join(' L') + ' L' + xAt(m - 1).toFixed(1) + ' ' + Y1 + ' Z',
+        dots: sv.map((v, i) => { const last = i === m - 1, d = i ? v - sv[i - 1] : 0; return { left: pc(xAt(i), 600), top: pc(yAt(v), 280), val: fmtN(v), date: ds[i].slice(5).replace('-', '/'), r: last ? '10px' : m > 30 ? '5px' : '8px', bg: last ? col : '#fff', fw: last ? 800 : 700, tc: last ? tcol : '#3a3b3f', fs: last ? '13px' : '11px', chg: i ? (d > 0 ? '+' : '') + fmtN(d) : '', cc: d > 0 ? 'oklch(0.55 0.2 25)' : d < 0 ? 'oklch(0.5 0.17 255)' : '#9a9ca1', show: last || this.state[hovKey] === i, onEnter: () => this.setState({ [hovKey]: i }), onLeave: () => this.setState({ [hovKey]: null }) }; }) };
+    };
     let table = [], bar = [], legend = [], total = '', chart = { grid: [], xl: [], totP: '', g1P: '', g2P: '', totA: '', g1A: '', g2A: '' }, latest = { tot: '', g1: '', g2: '' };
     if (B) {
       table = [
@@ -5498,7 +5552,8 @@ class Component extends DCLogic {
         if (cn) { const cB0 = cd.includes(this.state.popChB) ? this.state.popChB : cd[cn - 1], cA0 = cd.includes(this.state.popChA) ? this.state.popChA : (cd[cn - 2] || cd[cn - 1]);
           const cw = POP_CH.filter(w => by[cB0][w] != null || by[cA0][w] != null), g = (d, w) => by[d][w] != null ? by[d][w] : null, cs = d => cw.every(w => g(d, w) != null) ? cw.reduce((a, w) => a + g(d, w), 0) : null, ct = cs(cB0) || 1;
           chTable = [...cw.map(w => mk(w, g(cA0, w), g(cB0, w), { color: 'oklch(0.55 0.2 330)', tot: ct })), mk('챌린저스 전체', cs(cA0), cs(cB0), { total: 1, bg: 'oklch(0.94 0.035 255)' })];
-          chInfo = { a: cA0, b: cB0, aS: short(cA0), bS: short(cB0), opts: cd.slice().reverse().map(d => ({ value: d, label: d })) }; } }
+          chInfo = { a: cA0, b: cB0, aS: short(cA0), bS: short(cB0), opts: cd.slice().reverse().map(d => ({ value: d, label: d })) };
+          const cdL = cd.slice(-60), cv = cdL.map(d => POP_CH.reduce((a, w) => a + (by[d][w] || 0), 0)); chChart = lineChart(cdL, cv, 'popChHov', 'oklch(0.55 0.2 330)', 'oklch(0.42 0.18 330)'); chLatest = fmtN(cv[cv.length - 1]); chDays = cdL.length; } }
       const tot = sum(B, POP_ALL) || 1;
       total = fmtN(sum(B, POP_ALL));
       const sorted = POP_ALL.slice().sort((x, y) => by[B][y] - by[B][x]);
@@ -5535,7 +5590,7 @@ class Component extends DCLogic {
       popLoading: !!this.state.popLoading, popSetup: this.state.popErr === 'setup', popFail: this.state.popErr === 'fail',
       popA: A || '', popB: B || '', popAShort: short(A), popBShort: short(B), popOpts: opts,
       onPopA: e => this.setState({ popA: e.target.value }), onPopB: e => this.setState({ popB: e.target.value }),
-      popTotal: total, popBar: bar, popLegend: legend, popTable: table, popChTable: chTable, popChHas: chTable.length > 0, popChA: chInfo.a, popChB: chInfo.b, popChAShort: chInfo.aS, popChBShort: chInfo.bS, popChOpts: chInfo.opts, onPopChA: e => this.setState({ popChA: e.target.value }), onPopChB: e => this.setState({ popChB: e.target.value }), popChSwap: () => this.setState({ popChA: chInfo.b, popChB: chInfo.a }), popChart: chart, popLatest: latest,
+      popTotal: total, popBar: bar, popLegend: legend, popTable: table, popChTable: chTable, popChHas: chTable.length > 0, popChChartHas: !!(chChart && chDays > 1), popChChart: chChart || { grid: [], xl: [], dots: [], P: '', A: '', gridPath: '' }, popChLatest: chLatest, popChDays: chDays, popChA: chInfo.a, popChB: chInfo.b, popChAShort: chInfo.aS, popChBShort: chInfo.bS, popChOpts: chInfo.opts, onPopChA: e => this.setState({ popChA: e.target.value }), onPopChB: e => this.setState({ popChB: e.target.value }), popChSwap: () => this.setState({ popChA: chInfo.b, popChB: chInfo.a }), popChart: chart, popLatest: latest,
       popWeeks: n,
       popHasAct: !!latest.act,
       popActTotal: B ? fmtN(sumAct(B, POP_ALL)) : '',
@@ -9052,7 +9107,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 284,
+      isAdmin: admin, appVer: 285,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
