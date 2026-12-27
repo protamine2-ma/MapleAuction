@@ -5891,7 +5891,9 @@ class Component extends DCLogic {
     // 맨 위 제목 줄(○○ 드링크 추천 · 8주 · 총 200포인트)은 빼고, 표를 위로 올린 뒤 아래에 여백
     const hd = el.querySelector('[data-byhead]'), hdo = hd ? hd.style.display : '', opb = el.style.paddingBottom; if (hd) hd.style.display = 'none';
     await new Promise(r => setTimeout(r, 60));
-    const c = await window.htmlToImage.toCanvas(el, { pixelRatio: 2, cacheBust: true, backgroundColor: '#ffffff', fontEmbedCSS: this._fontCssBy || undefined, filter: n => !(n.dataset && n.dataset.noshot) });
+    // 오른쪽이 잘리지 않게 실제 내용 폭(scrollWidth)으로 찍기
+    const sw = Math.max(el.scrollWidth, gs ? gs.scrollWidth + 32 : 0, el.getBoundingClientRect().width), sh = el.scrollHeight;
+    const c = await window.htmlToImage.toCanvas(el, { pixelRatio: 2, cacheBust: true, backgroundColor: '#ffffff', fontEmbedCSS: this._fontCssBy || undefined, filter: n => !(n.dataset && n.dataset.noshot), width: Math.ceil(sw), height: Math.ceil(sh), style: { width: Math.ceil(sw) + 'px', maxWidth: 'none' } });
     if (gs) { gs.setAttribute('style', old); el.style.width = ow; el.style.maxWidth = om; }
     trs.forEach((t, k) => { t.style.outline = tro[k]; });
     if (hd) hd.style.display = hdo; el.style.paddingBottom = opb;
@@ -9130,7 +9132,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 287,
+      isAdmin: admin, appVer: 288,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
