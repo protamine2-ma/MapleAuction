@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: '직업 이름 (예: 호영)'
+        description: '직업 이름 (예: 호영 · 여러 개는 호영,렌 · 전 직업은 전체)'
         required: true
         default: '호영'
 permissions:
@@ -11,6 +11,7 @@ permissions:
 jobs:
   get:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
