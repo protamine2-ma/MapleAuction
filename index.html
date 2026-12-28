@@ -33,6 +33,7 @@ body{margin:0;background:#f4f4f2;color:#1b1c1f;font-family:Pretendard,-apple-sys
 a{color:oklch(0.48 0.17 255);}a:hover{color:oklch(0.38 0.17 255);}
 input{font-family:inherit;}
 @media (min-width:761px){body:has([data-m="aside"]) [data-m="top"]{display:none!important;}}
+@media (min-width:900px){[data-m="popgrid"]{display:grid!important;grid-template-columns:max-content minmax(380px,1fr);gap:16px 20px!important;align-items:start;}[data-m="popgrid"]>[data-m="popcol"]{display:contents!important;}[data-m="pt1"]{order:1;}[data-m="pc1"]{order:2;}[data-m="pt2"]{order:3;}[data-m="pc2"]{order:4;}}
 @media (min-width:761px) and (max-width:1100px){[data-m="areab"]{padding:8px 13px!important;font-size:15px!important;}[data-m="maker"]{bottom:2px!important;right:10px!important;}[data-m="maker"] span{font-size:15px!important;}[data-m="maker"] img{height:34px!important;}}
 @media (max-width:760px){
 body{overflow-x:clip;}
@@ -3658,8 +3659,8 @@ create policy "관리자만 보기" on visits for select to authenticated using 
   </sc-if>
 
   <sc-if value="{{ popHas }}" hint-placeholder-val="{{ false }}">
-    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;">
-    <div style="flex:none;align-self:flex-start;display:flex;flex-direction:column;gap:16px;max-width:100%;"><section style="flex:none;align-self:flex-start;width:max-content;max-width:100%;background:#fff;border:1px solid #e3e3e0;border-radius:14px;overflow:hidden;">
+    <div data-m="popgrid" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;">
+    <div data-m="popcol" style="flex:none;align-self:flex-start;display:flex;flex-direction:column;gap:16px;max-width:100%;"><section data-m="pt1" style="flex:none;align-self:flex-start;width:max-content;max-width:100%;background:#fff;border:1px solid #e3e3e0;border-radius:14px;overflow:hidden;">
       <div style="overflow-x:auto;">
         <div style="width:max-content;">
           <div style="display:grid;grid-template-columns:120px 56px 76px 76px 64px 64px;gap:6px;padding:6px 12px;font-size:13px;font-weight:700;color:oklch(0.36 0.17 255);background:oklch(0.94 0.035 255);">
@@ -3678,7 +3679,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
         </div>
       </div>
     </section>
-    <sc-if value="{{ popChHas }}" hint-placeholder-val="{{ false }}"><section style="flex:none;align-self:flex-start;width:max-content;max-width:100%;background:#fff;border:1px solid #e3e3e0;border-radius:14px;overflow:hidden;">
+    <sc-if value="{{ popChHas }}" hint-placeholder-val="{{ false }}"><section data-m="pt2" style="flex:none;align-self:flex-start;width:max-content;max-width:100%;background:#fff;border:1px solid #e3e3e0;border-radius:14px;overflow:hidden;">
       <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-bottom:1px solid #f0f0ee;">
         <select value="{{ popChA }}" onChange="{{ onPopChA }}" style="padding:6px 8px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;"><sc-for list="{{ popChOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
         <button onClick="{{ popChSwap }}" title="날짜 바꾸기" style="border:none;background:none;font-size:18px;cursor:pointer;color:#6b6d73;">⇄</button>
@@ -3700,11 +3701,11 @@ create policy "관리자만 보기" on visits for select to authenticated using 
           </sc-for>
         </div>
       </div>
-    <div style="padding:10px 12px;font-size:12px;color:#6b6d73;line-height:1.5;border-top:1px solid #f0f0ee;">매일 집계 · 최근 7일 안에 레벨·경험치가 오른 캐릭터 중 <b>도전자 세트</b>를 착용한 캐릭터 수 (일반 월드는 활동 계정 수라 기준이 달라요)</div></section></sc-if></div>
+    <div style="width:0;min-width:100%;box-sizing:border-box;padding:10px 12px;font-size:12px;color:#6b6d73;line-height:1.5;border-top:1px solid #f0f0ee;">매일 집계 · 최근 7일 안에 레벨·경험치가 오른 캐릭터 중 <b>도전자 세트</b>를 착용한 캐릭터 수 (일반 월드는 활동 계정 수라 기준이 달라요)</div></section></sc-if></div>
 
-    <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px;">
+    <div data-m="popcol" style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px;">
 
-    <section style="min-width:0;background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+    <section data-m="pc1" style="min-width:0;background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
         <h2 style="margin:0;font-size:17px;font-weight:700;">활동 계정 추이 · {{ popWeeks }}주</h2>
         <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;">
@@ -3739,7 +3740,7 @@ create policy "관리자만 보기" on visits for select to authenticated using 
     </section>
 
     <sc-if value="{{ popChChartHas }}" hint-placeholder-val="{{ false }}">
-    <section style="min-width:0;background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+    <section data-m="pc2" style="min-width:0;background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
         <h2 style="margin:0;font-size:17px;font-weight:700;">챌린저스 인구 추이 · {{ popChDays }}일</h2>
         <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;">
@@ -9133,7 +9134,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 293,
+      isAdmin: admin, appVer: 294,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
