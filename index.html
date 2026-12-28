@@ -4762,7 +4762,7 @@ const COOL_ORDER = {"히어로": "0 2 3", "팔라딘": "0 2", "다크나이트":
 const COOL_SUB = {};
 const SEED_ALL = [['리스트레인트 링', '4레벨', 'ring-restraint'], ['컨티뉴어스 링', '3레벨', 'ring-continuous']];
 // 필터키(스킬 반복 입력 향상): [대기 시간, 반복 시간]
-const FILTERKEY = { '레테': [90, 20], '듀얼블레이드': [1, 1], '아크메이지(불,독)': [90, 20], '아크메이지(썬,콜)': [90, 20], '비숍': [90, 15], '플레임위자드': [90, 20], '배틀메이지': [90, 20], '루미너스': [90, 20], '키네시스': [90, 20], '일리움': [90, 20], '히어로': [1, 1], '나이트로드': [150, 15], '카데나': [100, 15], '블래스터': [100, 15], '칼리': [100, 20], '섀도어': [100, 20], '에반': [100, 15], '제로': [90, 15], '패스파인더': [150, 30], '메카닉': [1, 1] };
+const FILTERKEY = { '레테': [90, 20], '듀얼블레이드': [1, 1], '아크메이지(불,독)': [90, 20], '아크메이지(썬,콜)': [90, 20], '비숍': [90, 15], '플레임위자드': [90, 20], '배틀메이지': [90, 20], '루미너스': [90, 20], '키네시스': [90, 20], '일리움': [90, 20], '히어로': [1, 1], '나이트로드': [150, 15], '카데나': [100, 15], '블래스터': [100, 15], '칼리': [100, 20], '섀도어': [100, 20], '에반': [100, 15], '제로': [90, 15], '패스파인더': [150, 30], '메카닉': [1, 1], '호영': [100, 15] };
 // 특수장비(쿨뚝·시드링 칸 오른쪽): [[그림, 설명], ...] 나란히
 const SPECIAL = { '나이트로드': [['img/special-nightlord.png', '옥션에서 구매 후 아이템창에 놔두기'], ['img/special-nightlord-2.png', '메소 부족할 경우 화비 사용하기']] };
 // 시드링 직업별 예외(없으면 SEED_ALL)
@@ -9173,7 +9173,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 299,
+      isAdmin: admin, appVer: 300,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
