@@ -9,7 +9,7 @@ on:
       per_job:
         description: '직업마다 최대로 볼 캐릭터 수 (빈 레벨이 다 차면 일찍 멈춤)'
         required: true
-        default: '600'
+        default: '1500'
 permissions:
   contents: write
 jobs:
