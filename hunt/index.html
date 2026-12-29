@@ -2997,6 +2997,7 @@ main[data-dk="1"] [data-m="rng"] > span:nth-child(3){color:#8d8c88!important;}
       <button onClick="{{ reviewTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ reviewTab.border }};background:{{ reviewTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ reviewTab.weight }};color:{{ reviewTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">검토</button>
       <button onClick="{{ chalTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ chalTab.border }};background:{{ chalTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ chalTab.weight }};color:{{ chalTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">챌린저스</button>
       <button onClick="{{ cgTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ cgTab.border }};background:{{ cgTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ cgTab.weight }};color:{{ cgTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">챌린저스 등급 계산기</button>
+      <button onClick="{{ ibTab.onClick }}" style="flex:none;padding:7px 14px;border-radius:999px;border:1px solid {{ ibTab.border }};background:{{ ibTab.bg }};font-family:inherit;font-size:14px;font-weight:{{ ibTab.weight }};color:{{ ibTab.color }};cursor:pointer;white-space:nowrap;" style-hover="opacity:0.85;">아이템 버닝</button>
     </sc-if>
   </div>
 </nav>
@@ -3049,6 +3050,84 @@ main[data-dk="1"] [data-m="rng"] > span:nth-child(3){color:#8d8c88!important;}
       <div style="display:flex;gap:10px;font-size:12px;color:#9a9ca1;padding:0 10px;"><span style="flex:1;"></span><span style="width:58px;text-align:right;">포인트</span><span style="width:50px;text-align:right;">코인</span><span style="width:34px;text-align:right;">상급</span><span style="width:64px;text-align:right;">결정석</span></div>
       <sc-for list="{{ cgBoss }}" as="r" hint-placeholder-count="8">
         <button onClick="{{ r.onClick }}" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;border:1px solid {{ r.bd }};background:{{ r.bg }};cursor:pointer;font-family:inherit;font-size:14px;text-align:left;"><span style="flex:none;width:18px;height:18px;border-radius:5px;border:2px solid {{ r.ck }};background:{{ r.ckBg }};color:#fff;font-size:12px;line-height:14px;text-align:center;">{{ r.mark }}</span><span style="flex:1;min-width:0;color:#2a2b2f;">{{ r.name }}</span><span style="width:58px;text-align:right;font-weight:700;color:oklch(0.45 0.17 255);font-variant-numeric:tabular-nums;">{{ r.pt }}</span><span style="width:50px;text-align:right;font-weight:700;color:oklch(0.55 0.15 70);font-variant-numeric:tabular-nums;">{{ r.coin }}</span><span style="width:34px;text-align:right;font-weight:700;color:oklch(0.5 0.2 300);font-variant-numeric:tabular-nums;">{{ r.hi }}</span><span style="width:64px;text-align:right;font-weight:700;color:#3a7a4a;font-variant-numeric:tabular-nums;">{{ r.cry }}</span></button>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ isIb }}" hint-placeholder-val="{{ false }}">
+<div data-m="wrap" style="max-width:1120px;margin:0 auto;padding:40px 28px 64px;display:flex;flex-direction:column;gap:18px;">
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-0.02em;">아이템 버닝 계산기</h1>
+    <span style="font-size:14px;color:#6b6d73;">레벨·도전의 문장 보유량·잡을 보스를 넣으면 단계별로 언제 성장할 수 있는지 계산해요. (관리자 전용)</span>
+  </div>
+  <div style="position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">현재 단계</span><span style="font-size:28px;font-weight:800;color:oklch(0.5 0.2 25);">{{ ibStage }}</span><span style="font-size:12px;color:#9a9ca1;">{{ ibStageSub }}</span></div>
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">도전의 문장 (예상)</span><span style="font-size:28px;font-weight:800;color:oklch(0.55 0.15 70);font-variant-numeric:tabular-nums;">{{ ibHave }}</span><span style="font-size:12px;color:#9a9ca1;">{{ ibHaveSub }}</span></div>
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">매주 획득</span><span style="font-size:28px;font-weight:800;color:oklch(0.45 0.17 255);font-variant-numeric:tabular-nums;">{{ ibWeek }}</span><span style="font-size:12px;color:#9a9ca1;">{{ ibWeekSub }}</span></div>
+    <div style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;gap:2px;"><span style="font-size:13px;color:#6b6d73;font-weight:700;">다음 단계</span><span style="font-size:22px;font-weight:800;color:#2a2b2f;">{{ ibNext }}</span><span style="font-size:12px;color:#9a9ca1;">{{ ibNextSub }}</span></div>
+  </div>
+  <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;"><span style="font-size:17px;font-weight:800;">7주 해방 루트 연동</span><span style="font-size:13px;color:#6b6d73;">해방일정 7주 해방 보스 + 매주 1만 마리(사냥 미션 5회 = 500개) 기준 · 메이린(노멀)은 1주차, 가디언 엔젤 슬라임(카오스)는 5주차에 잡는 것으로 계산</span></div>
+    <div style="overflow-x:auto;">
+    <div style="display:flex;flex-direction:column;min-width:960px;border:1px solid #ececea;border-radius:10px;overflow:hidden;">
+      <div style="display:flex;gap:10px;padding:8px 12px;background:oklch(0.42 0.14 25);color:#fff;font-size:12px;font-weight:800;"><span style="flex:none;width:92px;">주차</span><span style="flex:none;width:50px;">레벨</span><span style="flex:1;min-width:0;">이번 주 새로 받는 문장</span><span style="flex:none;width:70px;text-align:right;">이번 주</span><span style="flex:none;width:70px;text-align:right;">누적</span><span style="flex:none;width:96px;text-align:right;">목표 문장</span><span style="flex:none;width:64px;text-align:center;">활성화</span><span style="flex:none;width:190px;">다음 단계까지</span></div>
+      <sc-for list="{{ ibRoute }}" as="w" hint-placeholder-count="11">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #f0f0ee;background:{{ w.bg }};font-size:13px;">
+          <span style="flex:none;width:92px;font-weight:800;color:#2a2b2f;line-height:1.3;">{{ w.name }}<br><span style="font-size:11px;font-weight:600;color:#9a9ca1;">{{ w.date }}</span></span>
+          <span style="flex:none;width:50px;font-weight:700;color:#3a3b3f;">{{ w.lv }}</span>
+          <span style="flex:1;min-width:0;font-size:12px;color:#3a3b3f;line-height:1.45;">{{ w.got }}</span>
+          <span style="flex:none;width:70px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:oklch(0.55 0.15 70);">{{ w.gain }}</span>
+          <span style="flex:none;width:70px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#2a2b2f;">{{ w.sum }}</span><span style="flex:none;width:96px;text-align:right;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ w.goalC }};line-height:1.3;white-space:pre-line;">{{ w.goal }}</span>
+          <span style="flex:none;width:64px;text-align:center;font-weight:800;color:{{ w.stC }};">{{ w.stage }}</span>
+          <span style="flex:none;width:190px;font-size:12px;color:#6b6d73;line-height:1.4;">{{ w.next }}</span>
+        </div>
+      </sc-for>
+    </div>
+    </div>
+    <span style="font-size:12px;color:#9a9ca1;">레벨은 해방일정의 주차별 예상 레벨(소수점 버림). 1회 처치 미션은 처음 잡는 주에 한 번, 주간 보스 미션은 잡기 시작한 주부터 매주 50개. 보스 조건은 같은 보스 상위 난이도도 인정.</span>
+  </section>
+  <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+    <span style="font-size:17px;font-weight:800;">단계별 진행</span>
+    <div style="overflow-x:auto;">
+    <div style="display:flex;flex-direction:column;min-width:760px;border:1px solid #ececea;border-radius:10px;overflow:hidden;">
+      <div style="display:flex;gap:10px;padding:8px 12px;background:oklch(0.42 0.14 25);color:#fff;font-size:12px;font-weight:800;"><span style="flex:none;width:52px;">단계</span><span style="flex:none;width:64px;">레벨</span><span style="flex:none;width:150px;">보스 1인 격파</span><span style="flex:none;width:96px;text-align:right;">문장</span><span style="flex:1;min-width:0;">성장 내용</span><span style="flex:none;width:96px;text-align:right;">예상</span></div>
+      <sc-for list="{{ ibRows }}" as="s" hint-placeholder-count="10">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #f0f0ee;background:{{ s.bg }};font-size:14px;">
+          <span style="flex:none;width:52px;font-weight:800;color:{{ s.color }};">{{ s.name }}</span>
+          <span style="flex:none;width:64px;font-weight:700;color:{{ s.lvC }};">{{ s.lv }}</span>
+          <span style="flex:none;width:150px;font-weight:700;color:{{ s.bossC }};">{{ s.boss }}</span>
+          <span style="flex:none;width:96px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:{{ s.needC }};">{{ s.need }}</span>
+          <span style="flex:1;min-width:0;font-size:12px;color:#3a3b3f;line-height:1.45;white-space:pre-line;">{{ s.grow }}</span>
+          <span style="flex:none;width:96px;text-align:right;font-size:13px;font-weight:800;color:{{ s.etaC }};white-space:pre-line;">{{ s.eta }}</span>
+        </div>
+      </sc-for>
+    </div>
+    </div>
+    <span style="font-size:12px;color:#9a9ca1;">빨간 글자 = 아직 부족한 조건. 예상 주차는 이번 주부터 매주 획득량을 더해 계산해요(주간 보스·사냥 미션은 목요일 0시 초기화). 성장 기간 2027.03.17(수) 오후 11시 59분까지 — 넘기면 빨간 글자.<br>보스 미션은 같은 보스의 상위 난이도를 1인 격파해도 인정 · 이전 단계를 안 끝내도 다음 단계 보스 미션은 미리 달성 가능(성장은 순서대로) · 연습 모드 처치도 인정(페이즈별 연습 제외) · 제로는 무기 성장 안 함.</span>
+  </section>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+        <span style="font-size:17px;font-weight:800;">내 정보</span>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="flex:none;width:120px;font-size:14px;color:#3a3b3f;">현재 레벨</span><input type="number" min="1" max="300" value="{{ ibLv }}" onChange="{{ ibSetLv }}" style="width:100px;padding:7px 10px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;"></input></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="flex:none;width:120px;font-size:14px;color:#3a3b3f;">문장 보유량</span><input type="number" min="0" value="{{ ibOwn }}" onChange="{{ ibSetOwn }}" style="width:100px;padding:7px 10px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;"></input><span style="font-size:13px;color:#6b6d73;">개</span></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="flex:none;width:120px;font-size:14px;color:#3a3b3f;">주간 사냥 미션</span><input type="number" min="0" max="5" value="{{ ibHunt }}" onChange="{{ ibSetHunt }}" style="width:100px;padding:7px 10px;border:1px solid #d6d6d2;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;"></input><span style="font-size:13px;color:#6b6d73;">회 / 주 (최대 5회 · 1회 100개)</span></div>
+        <span style="font-size:12px;color:#9a9ca1;">사냥 미션: 레벨 범위(-20~+20) 몬스터 2,000마리당 100개, 1인 파티 또는 파티 없이 잡아야 인정.</span>
+      </section>
+      <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:17px;font-weight:800;">주간 보스 처치 미션</span><button onClick="{{ ibWkClear }}" style="padding:3px 9px;border:1px solid #e3e3e0;border-radius:6px;background:#fff;font-family:inherit;font-size:12px;cursor:pointer;">모두 해제</button></div>
+        <span style="font-size:13px;color:#6b6d73;">매주 잡는 보스를 고르세요 (1인 격파, 각 50개)</span>
+        <sc-for list="{{ ibWk }}" as="r" hint-placeholder-count="4">
+          <button onClick="{{ r.onClick }}" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;border:1px solid {{ r.bd }};background:{{ r.bg }};cursor:pointer;font-family:inherit;font-size:14px;text-align:left;"><span style="flex:none;min-width:34px;padding:2px 6px;border-radius:5px;background:{{ r.tagBg }};color:{{ r.tagC }};font-size:11px;font-weight:800;text-align:center;">{{ r.tag }}</span><span style="flex:1;min-width:0;color:#2a2b2f;">{{ r.name }}</span><span style="flex:none;font-weight:700;color:oklch(0.5 0.18 25);font-variant-numeric:tabular-nums;">{{ r.n }}</span></button>
+        </sc-for>
+      </section>
+    </div>
+    <section style="background:#fff;border:1px solid #e3e3e0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:17px;font-weight:800;">보스 1회 처치 미션</span><button onClick="{{ ibOnceClear }}" style="padding:3px 9px;border:1px solid #e3e3e0;border-radius:6px;background:#fff;font-family:inherit;font-size:12px;cursor:pointer;">모두 해제</button></div>
+      <span style="font-size:13px;color:#6b6d73;">누를 때마다 없음 → <b style="color:oklch(0.5 0.17 255);">예정</b>(아직 안 받은 보상, 문장에 더함) → <b style="color:oklch(0.5 0.15 150);">완료</b>(이미 받아서 보유량에 들어 있음)</span>
+      <sc-for list="{{ ibOnce }}" as="r" hint-placeholder-count="8">
+        <button onClick="{{ r.onClick }}" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;border:1px solid {{ r.bd }};background:{{ r.bg }};cursor:pointer;font-family:inherit;font-size:14px;text-align:left;"><span style="flex:none;min-width:34px;padding:2px 6px;border-radius:5px;background:{{ r.tagBg }};color:{{ r.tagC }};font-size:11px;font-weight:800;text-align:center;">{{ r.tag }}</span><span style="flex:1;min-width:0;color:#2a2b2f;">{{ r.name }}</span><span style="flex:none;font-weight:700;color:oklch(0.5 0.18 25);font-variant-numeric:tabular-nums;">{{ r.n }}</span></button>
       </sc-for>
     </section>
   </div>
@@ -4733,6 +4812,30 @@ const HUNTHOW = { '레테': { groups: [[null, [['켜기', [['스캐터', 'skill-
   '호영': { groups: [[null, [['설치기', [['흡성와류', 'bfav-hoyoung-heupseong'], ['추적 귀화부', 'bfav-hoyoung-chujeok'], ['에르다 파운틴', 'bfav-lethe-8']]], ['주력기', [['여의선 : 인', 'bfav-hoyoung-yeouiseon']]], ['광역기', [['파초풍 : 천', 'bfav-hoyoung-pachopung']]]], '260Lv 이전'], [null, [['설치기', [['흡성와류', 'bfav-hoyoung-heupseong'], ['추적 귀화부', 'bfav-hoyoung-chujeok'], ['에르다 파운틴', 'bfav-lethe-8'], ['솔 야누스', 'bfav-lethe-9']]], ['주력기', [['여의선 : 인', 'bfav-hoyoung-yeouiseon'], ['토파류 : 지', 'skill-hoyoung-toparyu']]]], '260Lv 이후']],
   lv: [['260Lv 이전', '흡성와류 / 추적 귀화부 / 에르다 파운틴 깔아주시고', '주력기 여의선을 쓰거나 범위 넓은 파초풍 쓰면서 돌아주시면 됩니다'], ['260Lv 이후', '솔 야누스 설치까지 해주시고', '제자리 여의선 : 인 사용해 주세요', '여의선 대신에 토파류 사용해도 괜찮습니다']] } };
 // 쿨뚝 순서(직업별, 숫자 순서대로) · 시드링은 전 직업 공통(리레4 + 컨티3, 에반만 컨티4 + 리레3)
+// 아이템 버닝 계산기 (관리자): 단계 [이름, 목표 레벨, 보스 1인 격파, 문장 보유량, 성장 내용]
+const IB_STAGE = [['1단계', 225, '스우(노멀)', 0, '스타포스 18성으로 성장\n무기·방어구 잠재능력 유니크 등급\n주문서 강화 수치·추가옵션 등급 성장'],
+  ['2단계', 250, '루시드(이지)', 0, '무기 에디셔널 유니크 · 방어구 에디셔널 에픽\n주문서 강화 수치·추가옵션 등급 성장'],
+  ['3단계', 260, '메이린(노멀)', 250, '무기·모자 잠재능력 레전드리 등급\n모자 옵션 선택: 쿨감 2초 + 주스탯 1줄 / 주스탯 2줄'],
+  ['4단계', 265, '윌(노멀)', 1000, '방어구(신발/망토/장갑) 19성'], ['5단계', 265, '듄켈(노멀)', 1750, '방어구(상의/하의/모자/어깨장식) 19성'],
+  ['6단계', 270, '데미안(하드)', 2500, '방어구(신발/망토/장갑) 20성'], ['7단계', 270, '진 힐라(노멀)', 3250, '방어구(상의/하의/모자/어깨장식) 20성'],
+  ['8단계', 275, '가디언 엔젤 슬라임(카오스)', 4000, '방어구(신발/망토/장갑) 21성'], ['9단계', 275, '더스크(카오스)', 5000, '방어구(상의/하의/모자/어깨장식) 21성'],
+  ['10단계', 280, '힐데(노멀)', 6500, '방어구 22성']];
+// 보스 1회 처치 미션 [보스, 문장] · 주간 보스 처치 미션 [보스, 문장]
+const IB_ONCE = [['루시드(이지)', 50], ['윌(이지)', 50], ['스우(노멀)', 50], ['데미안(노멀)', 50], ['가디언 엔젤 슬라임(노멀)', 50], ['메이린(노멀)', 50], ['루시드(노멀)', 100], ['윌(노멀)', 100], ['더스크(노멀)', 150], ['듄켈(노멀)', 150], ['스우(하드)', 150], ['데미안(하드)', 150], ['진 힐라(노멀)', 175], ['루시드(하드)', 175], ['윌(하드)', 175], ['가디언 엔젤 슬라임(카오스)', 175], ['힐데(노멀)', 200], ['듄켈(하드)', 200], ['진 힐라(하드)', 200], ['더스크(카오스)', 200]];
+// 7주 해방 루트 (해방일정.xlsx): 주차별 예상 레벨 · 그 주에 잡는 보스(1인) — 9주차부터는 8주차 보스 + 추가 보스
+const IB_R7_LV = [268, 272.3, 274.3, 276, 276.6, 278.3, 280, 280.6, 282.3, 285, 285.5];
+const IB_R7 = (() => { const W = [
+  ['메이린(노멀)', '더스크(노멀)', '윌(노멀)', '루시드(노멀)', '데미안(노멀)', '스우(노멀)'],
+  ['데미안(하드)', '스우(하드)', '듄켈(노멀)', '더스크(노멀)', '윌(노멀)', '루시드(노멀)'],
+  ['윌(하드)', '데미안(하드)', '스우(하드)', '진 힐라(노멀)', '듄켈(노멀)', '더스크(노멀)', '루시드(노멀)'],
+  ['윌(하드)', '루시드(하드)', '데미안(하드)', '스우(하드)', '진 힐라(노멀)', '듄켈(노멀)', '더스크(노멀)'],
+  ['윌(하드)', '더스크(카오스)', '루시드(하드)', '데미안(하드)', '스우(하드)', '진 힐라(노멀)', '듄켈(노멀)', '가디언 엔젤 슬라임(카오스)']];
+  const H = ['진 힐라(하드)', '듄켈(하드)', '윌(하드)', '더스크(카오스)', '루시드(하드)', '데미안(하드)', '스우(하드)'];
+  W.push([...H, '힐데(노멀)'], [...H, '힐데(노멀)', '세렌(노멀)'], [...H, '힐데(노멀)', '세렌(노멀)', '검은 마법사'], [...H, '힐데(노멀)', '세렌(노멀)', '검은 마법사', '칼로스(이지)'],
+    [...H, '힐데(노멀)', '세렌(노멀)', '검은 마법사', '칼로스(이지)', '세렌(하드)', '대적자(이지)'], [...H, '힐데(노멀)', '세렌(노멀)', '검은 마법사', '칼로스(이지)', '세렌(하드)', '대적자(이지)', '카링(이지)']);
+  return W; })();
+const IB_R7_START = '2026-12-17';
+const IB_WEEK = [['세렌(노멀)', 50], ['힐데(노멀)', 50], ['대적자(이지)', 50], ['칼로스(이지)', 50]];
 // 챌린저스 등급 계산기 (관리자): 보스 [이름, 포인트, 코인, 상급코인], 레벨 단계 [이름, 포인트, 코인], 시즌 미션 [분류, 이름, 코인]
 // [보스, 포인트, 코인, 상급, 결정석 가격(만 메소)]
 const CG_BOSS = [['자쿰 (카오스)', 100, 100, 0, 404], ['벨룸 (카오스)', 250, 200, 0, 464], ['매그너스 (하드)', 250, 200, 0, 428], ['파풀라투스 (카오스)', 300, 200, 0, 655], ['스우 (노멀)', 400, 200, 0, 835], ['데미안 (노멀)', 400, 200, 0, 875], ['가디언 엔젤 슬라임 (노멀)', 500, 200, 0, 1270], ['루시드 (이지)', 500, 200, 0, 1490], ['윌 (이지)', 500, 200, 0, 1610],
@@ -8171,6 +8274,56 @@ class Component extends DCLogic {
       cgMisSum: CG_MIS.filter(m => C.mis && C.mis[m[1]]).length + '/' + CG_MIS.length + '개 · ' + f(coinMis) + '코인',
       cgBossClear: () => put({ boss: {} }), cgMisClear: () => put({ mis: {} }) };
   }
+  ibVals(on) {
+    const ibTab = { onClick: () => this.switchTab('아이템버닝'), color: on ? '#fff' : 'oklch(0.55 0.2 25)', weight: 800, border: on ? 'oklch(0.42 0.09 262)' : '#e3e3e0', bg: on ? 'oklch(0.42 0.09 262)' : '#fff' };
+    if (!on) return { ibTab };
+    const C = this.state.ib || (() => { try { return JSON.parse(localStorage.getItem(KEY + ':itemBurning') || 'null'); } catch (e) { return null; } })() || { lv: 200, own: 0, hunt: 5, once: { '메이린(노멀)': 2 }, wk: {} };
+    const put = o => { const n = { ...C, ...o }; try { localStorage.setItem(KEY + ':itemBurning', JSON.stringify(n)); } catch (e) {} this.setState({ ib: n }); };
+    const f = n => Number(n || 0).toLocaleString();
+    const lv = Number(C.lv) || 0, own = Math.max(0, Number(C.own) || 0), hunt = Math.max(0, Math.min(5, Number(C.hunt) || 0)), once = C.once || {}, wk = C.wk || {};
+    const plan = IB_ONCE.filter(b => once[b[0]] === 1).reduce((a, b) => a + b[1], 0);
+    const wkBoss = IB_WEEK.filter(b => wk[b[0]]).reduce((a, b) => a + b[1], 0), week = hunt * 100 + wkBoss, have = own + plan;
+    const DR = ['이지', '노멀', '하드', '카오스', '익스트림'], bp = n => { const m = /^(.*)\((.*)\)$/.exec(n) || [0, n, '']; return [m[1], DR.indexOf(m[2])]; };
+    const bossOk = n => { const [b, r] = bp(n); return IB_ONCE.some(x => { const [b2, r2] = bp(x[0]); return b2 === b && r2 >= r && once[x[0]]; }); }; // 상위 난이도 같은 보스도 인정
+    const END = new Date(2027, 2, 17, 23, 59);
+    const thu = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); const k = (4 - d.getDay() + 7) % 7 || 7; d.setDate(d.getDate() + k); return d; })();
+    const wkOf = need => need <= have ? 0 : week > 0 ? Math.ceil((need - have) / week) : -1;
+    const dAt = n => { const d = new Date(thu); d.setDate(d.getDate() + (n - 1) * 7); return d; };
+    const dt = n => { const d = dAt(n); return (d.getMonth() + 1) + '/' + d.getDate() + ' 전' + (d > END ? ' (기간 후)' : ''); };
+    let cur = null, nx = null;
+    const rows = IB_STAGE.map((s, i) => { const lvOk = lv >= s[1], bOk = bossOk(s[2]), w = wkOf(s[3]), nOk = w === 0, ok = lvOk && bOk && nOk;
+      if (ok && !nx) cur = s; else if (!nx) nx = s;
+      const red = 'oklch(0.55 0.2 25)';
+      return { name: s[0], lv: s[1] + 'Lv', lvC: lvOk ? '#2a2b2f' : red, boss: s[2], bossC: bOk ? '#2a2b2f' : red, need: s[3] ? f(s[3]) + '개' : '없음', needC: nOk ? '#2a2b2f' : red, grow: s[4],
+        eta: ok ? '달성' : w < 0 ? '문장 획득 없음' : (w ? w + '주 후\n' + dt(w) : '문장 충분') + (!lvOk || !bOk ? '\n' + [!lvOk ? '레벨' : '', !bOk ? '보스' : ''].filter(Boolean).join('·') + ' 필요' : ''),
+        etaC: ok ? 'oklch(0.5 0.15 150)' : w > 0 && dAt(w) > END ? 'oklch(0.55 0.2 25)' : '#6b6d73', color: ok ? 'oklch(0.5 0.15 150)' : '#2a2b2f', bg: '#fff' }; });
+    rows.forEach((r, i) => { if (cur && IB_STAGE[i] === cur) r.bg = 'oklch(0.96 0.03 25)'; });
+    const tg = st => st === 1 ? { tag: '예정', tagBg: 'oklch(0.93 0.05 255)', tagC: 'oklch(0.45 0.17 255)', bg: 'oklch(0.97 0.02 255)', bd: 'oklch(0.8 0.08 255)' } : st === 2 ? { tag: '완료', tagBg: 'oklch(0.93 0.06 150)', tagC: 'oklch(0.42 0.13 150)', bg: 'oklch(0.97 0.02 150)', bd: 'oklch(0.82 0.08 150)' } : { tag: '-', tagBg: '#f0f0ee', tagC: '#9a9ca1', bg: '#fff', bd: '#ececea' };
+    let nextSub = '모든 단계 달성';
+    if (nx) { const w = wkOf(nx[3]), need = []; if (lv < nx[1]) need.push(nx[1] + 'Lv'); if (!bossOk(nx[2])) need.push(nx[2] + ' 격파'); if (w !== 0) need.push(w < 0 ? '문장 ' + f(nx[3] - have) + '개' : '문장 ' + f(nx[3] - have) + '개 (' + w + '주)'); nextSub = need.join(' + '); }
+    const ibRoute = (() => { const got = {}, f2 = n => Number(n).toLocaleString(); let sum = 0; const out = [];
+      const st0 = new Date(IB_R7_START + 'T00:00:00');
+      IB_R7.forEach((bs, w) => { let gain = 500; const items = ['사냥 500'];
+        bs.forEach(b => { const o = IB_ONCE.find(x => x[0] === b); if (o && !got[b]) { got[b] = 1; gain += o[1]; items.push(b + ' ' + o[1]); } else if (!got[b]) got[b] = 1;
+          const wk2 = IB_WEEK.find(x => x[0] === b); if (wk2) { gain += wk2[1]; items.push(b + ' 주간 ' + wk2[1]); } });
+        sum += gain; const L = Math.floor(IB_R7_LV[Math.min(w, IB_R7_LV.length - 1)]);
+        const okB = n => { const [b, r] = bp(n); return Object.keys(got).some(x => { const [b2, r2] = bp(x); return b2 === b && r2 >= r; }); };
+        let k = 0; while (k < IB_STAGE.length) { const s = IB_STAGE[k]; if (L >= s[1] && okB(s[2]) && sum >= s[3]) k++; else break; }
+        const nx2 = IB_STAGE[k], need = [];
+        if (nx2) { if (L < nx2[1]) need.push(nx2[1] + 'Lv'); if (!okB(nx2[2])) need.push(nx2[2]); if (sum < nx2[3]) need.push('문장 ' + f2(nx2[3] - sum)); }
+        const d1 = new Date(st0); d1.setDate(d1.getDate() + w * 7); const d2 = new Date(d1); d2.setDate(d2.getDate() + 6);
+        const prev = out.length ? out[out.length - 1].k : 0;
+        out.push({ k, name: (w + 1) + '주차', date: (d1.getMonth() + 1) + '/' + d1.getDate() + '~' + (d2.getMonth() + 1) + '/' + d2.getDate(), lv: L + '', got: items.join(' · '), gain: '+' + f2(gain), sum: f2(sum),
+          goal: nx2 ? f2(nx2[3]) + '개\n(' + nx2[0] + ')' : '-', goalC: nx2 && sum < nx2[3] ? 'oklch(0.55 0.2 25)' : 'oklch(0.5 0.15 150)', stage: k ? k + '단계' : '-', stC: k > prev ? 'oklch(0.5 0.15 150)' : '#2a2b2f', next: nx2 ? (nx2[0] + ': ' + need.join(' + ')) : '모든 단계 활성화', bg: k > prev ? 'oklch(0.97 0.03 150)' : '#fff' }); });
+      return out; })();
+    return { ibTab, ibRoute, ibStage: cur ? cur[0] : '없음', ibStageSub: cur ? cur[4].split('\n')[0] : '1단계 조건을 채우면 시작', ibHave: f(have) + '개', ibHaveSub: '보유 ' + f(own) + ' + 예정 1회 보스 ' + f(plan),
+      ibWeek: f(week) + '개', ibWeekSub: '사냥 ' + hunt + '회 ' + f(hunt * 100) + ' + 주간 보스 ' + f(wkBoss), ibNext: nx ? nx[0] : '완료', ibNextSub: nextSub, ibRows: rows,
+      ibLv: String(lv), ibOwn: String(own), ibHunt: String(hunt),
+      ibSetLv: e => put({ lv: Math.max(0, Math.min(300, Number(e.target.value) || 0)) }), ibSetOwn: e => put({ own: Math.max(0, Number(e.target.value) || 0) }), ibSetHunt: e => put({ hunt: Math.max(0, Math.min(5, Number(e.target.value) || 0)) }),
+      ibOnce: IB_ONCE.map(b => { const st = once[b[0]] || 0; return { name: b[0], n: f(b[1]) + '개', ...tg(st), onClick: () => put({ once: { ...once, [b[0]]: (st + 1) % 3 } }) }; }),
+      ibWk: IB_WEEK.map(b => { const o = !!wk[b[0]]; return { name: b[0], n: f(b[1]) + '개', ...tg(o ? 1 : 0), tag: o ? '매주' : '-', onClick: () => put({ wk: { ...wk, [b[0]]: !o } }) }; }),
+      ibOnceClear: () => put({ once: {} }), ibWkClear: () => put({ wk: {} }) };
+  }
   reviewVals(on) {
     const reviewTab = { onClick: () => this.switchTab('검토'), color: on ? '#fff' : 'oklch(0.55 0.2 25)', weight: 800, border: on ? 'oklch(0.42 0.09 262)' : '#e3e3e0', bg: on ? 'oklch(0.42 0.09 262)' : '#fff' };
     if (!on) return { reviewTab, reviewRows: [], reviewEmpty: false };
@@ -8214,7 +8367,7 @@ class Component extends DCLogic {
     return out;
   }
   switchTab(tab) {
-    if (tab !== '문의' && tab !== '방문자' && tab !== '검토' && tab !== '챌린저스' && tab !== '등급계산') { try { localStorage.setItem(KEY + ':tab', tab); } catch (e) {} }
+    if (tab !== '문의' && tab !== '방문자' && tab !== '검토' && tab !== '챌린저스' && tab !== '등급계산' && tab !== '아이템버닝') { try { localStorage.setItem(KEY + ':tab', tab); } catch (e) {} }
     this.setState({ tab, selected: null });
     window.scrollTo(0, 0);
     if (tab === '방문자') this.loadStats();
@@ -8622,16 +8775,18 @@ class Component extends DCLogic {
     const isReview = this.state.tab === '검토' && admin;
     const isChal = this.state.tab === '챌린저스' && admin;
     const isCg = this.state.tab === '등급계산' && admin;
-    const tab = (isContact || isPop || isSunday || isLiveTab || isMeso || this.state.tab === '방문자' || this.state.tab === '검토' || this.state.tab === '챌린저스' || this.state.tab === '등급계산' || HIDDEN_TABS.includes(this.state.tab)) ? REF : this.state.tab;
+    const isIb = this.state.tab === '아이템버닝' && admin;
+    const tab = (isContact || isPop || isSunday || isLiveTab || isMeso || this.state.tab === '방문자' || this.state.tab === '검토' || this.state.tab === '챌린저스' || this.state.tab === '등급계산' || this.state.tab === '아이템버닝' || HIDDEN_TABS.includes(this.state.tab)) ? REF : this.state.tab;
     const data = all[tab] && { ...all[tab], items: all[tab].items.filter(it => !it.hidden) };
     const contact = this.state.contact || {};
     const cType = contact.type || '버그';
     const setC = (k, v) => this.setState(s => ({ contact: { ...(s.contact || {}), [k]: v }, contactError: '' }));
     const contactVals = {
-      isContact, isData: !isContact && !isStats && !isPop && !isSunday && !isLiveTab && !isMeso && !isReview && !isChal && !isCg,
+      isContact, isData: !isContact && !isStats && !isPop && !isSunday && !isLiveTab && !isMeso && !isReview && !isChal && !isCg && !isIb,
       isReview, ...this.reviewVals(isReview),
       isChal, ...this.chalVals(isChal),
       isCg, ...this.cgVals(isCg),
+      isIb, ...this.ibVals(isIb),
       isSunday,
       ...(() => {
         const adm = !!this.state.admin, AREAS = adm ? ['옥션', '사냥', '육성', '강화', '나의매애기', '편집'] : ['옥션', '사냥', '육성', '강화'];
@@ -9083,7 +9238,7 @@ class Component extends DCLogic {
           ...(() => {
             const t = this.state.tab, ar = this._area || '옥션';
             const emptyData = ar === '옥션' && !['메소', '인구수', '썬데이', '방송', '문의'].includes(t) && !(data && data.items.length);
-            const ok = AD_ON && ar !== '사냥' && ar !== '편집' && ar !== '나의매애기' && !['방송', '문의', '방문자', '검토', '챌린저스', '등급계산'].includes(t) && !emptyData && (ar !== '육성' || (() => { const ls = k => { try { return localStorage.getItem(KEY + ':' + k); } catch (e) { return null; } };
+            const ok = AD_ON && ar !== '사냥' && ar !== '편집' && ar !== '나의매애기' && !['방송', '문의', '방문자', '검토', '챌린저스', '등급계산', '아이템버닝'].includes(t) && !emptyData && (ar !== '육성' || (() => { const ls = k => { try { return localStorage.getItem(KEY + ':' + k); } catch (e) { return null; } };
               let gt = this.state.growTab || PATH_GROW || ls('growTab'); if (!['직업가이드', '환산별템세팅', '유니온챔피언'].includes(gt)) gt = '직업가이드';
               if (gt !== '직업가이드') return true;
               const jb = this.state.job || ls('job'); return AD_GUIDE_JOBS.includes(jb); })());
@@ -9092,7 +9247,7 @@ class Component extends DCLogic {
             if (ar === '옥션' && t === '메소') note = ['메소 시세는 메이플포인트로 메소를 살 때의 가격 흐름을 기록한 것입니다. 그래프는 주 단위 기록이며, 기간 최고·평균·최저 가격과 현재 시세를 함께 보여줍니다.', '오른쪽 \'변동 TOP 10\'은 옥션 전체 아이템 중 지난주보다 가격이 가장 크게 오르거나 내린 10개입니다. 누르면 그 아이템이 있는 탭으로 이동합니다.', '시세는 매주 운영자가 게임 안에서 직접 확인해 기록하며, 실제 거래 가격과 조금 다를 수 있습니다.'];
             else if (ar === '옥션' && t === '인구수') note = ['월드 인구수는 넥슨 Open API의 공개 랭킹 정보를 바탕으로, 최근 접속한 캐릭터를 월드별로 세어 주마다 기록한 값입니다.', '표의 비율은 전체 활동 캐릭터 중 해당 월드가 차지하는 몫이고, 그래프는 기록이 있는 모든 주의 증감을 보여줍니다. 에오스·핼리오스는 따로 구분해 맨 아래에 표시합니다.', '부캐릭터와 휴면 계정은 일부만 포함되므로 실제 유저 수가 아니라 월드 간 흐름을 비교하는 용도로 봐 주세요.'];
             else if (ar === '옥션' && t === '썬데이') note = ['썬데이 메이플은 매주 일요일에 열리는 혜택 이벤트입니다. 메이플스토리 공식 공지에서 이번 주 혜택 이미지를 자동으로 받아와 보여줍니다.', '공지가 올라오는 금요일부터 일요일까지는 첫 화면 위쪽에도 표시됩니다.'];
-            else if (ar === '옥션' && data && data.items.length && !['방송', '문의', '방문자', '검토', '챌린저스', '등급계산'].includes(t)) note = [
+            else if (ar === '옥션' && data && data.items.length && !['방송', '문의', '방문자', '검토', '챌린저스', '등급계산', '아이템버닝'].includes(t)) note = [
               '\'' + (TAB_LABEL[t] || t) + '\' 탭은 ' + (DESC[t] || t + ' 분류 아이템') + '의 경매장 가격을 매주 같은 조건으로 기록한 표입니다. 각 줄에는 최근 4주 가격과 지난주 대비 등락폭이 나옵니다.',
               '빨간색은 가격이 오른 것, 파란색은 내린 것입니다. 오른쪽 막대그래프는 같은 묶음 안에서 아이템끼리 가격을 비교한 것으로, 막대가 길수록 비쌉니다. 스탯 버튼이 있는 묶음은 STR·DEX·INT·LUK별 가격을 따로 볼 수 있습니다.',
               '가격은 전서버 기준으로 운영자가 게임 안 경매장에서 직접 확인한 최저가 근처 값이며, 매물 상황에 따라 실제 가격과 차이가 있을 수 있습니다. 같은 내용은 매주 유튜브 시세 영상으로도 정리합니다.'];
@@ -9174,7 +9329,7 @@ class Component extends DCLogic {
       huntNoteAt: (() => { const s = this.state.huntNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(),
       huntNoteHas: !!(this.state.huntNote || '').trim(), aucNoteShow: !!admin || !!(this.state.aucNote || '').trim(), aucNoteView: !admin && !!(this.state.aucNote || '').trim(), aucNote: this.state.aucNote || '', aucNoteMsg: this.state.aucNoteMsg || '자동 저장돼요', onAucNote: e => this.saveHuntNote(e.target.value, 'auc'),
       aucNoteAt: (() => { const s = this.state.aucNoteAtIso; if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 업데이트'; })(), huntNoteEmpty: !(this.state.huntNote || '').trim(),
-      isAdmin: admin, appVer: 301,
+      isAdmin: admin, appVer: 302,
       goAbilBoss: () => { const el = document.getElementById('abilboss'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); },
       toggleEdit: () => { const on = !this.state.editing; this.setState({ editing: on }, () => { window.scrollTo(0, 0); if (!on) return; requestAnimationFrame(() => { const el = document.querySelector('[data-edit-tab="' + tab + '"]'), st = document.querySelector('[data-edit-sticky]'); if (!el) return; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (st ? st.offsetHeight : 0) - 12); }); }); },
       dateEditors: refDates.map((d, i) => ({ value: d, onChange: e => { const v = e.target.value; this.updateAll(x => { const j = x.dates.length - refDates.length + i; if (j >= 0) x.dates[j] = v; }); } })),
