@@ -1,0 +1,32 @@
+name: hexalevel
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: '직업 이름 (예: 호영 · 여러 개는 호영,렌 · 전 직업은 전체)'
+        required: true
+        default: '전체'
+      per_job:
+        description: '직업마다 최대로 볼 캐릭터 수 (빈 레벨이 다 차면 일찍 멈춤)'
+        required: true
+        default: '600'
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/hexalevel.mjs
+        env:
+          NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
+          JOB: ${{ github.event.inputs.job }}
+          PER_JOB: ${{ github.event.inputs.per_job }}
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add hexa-level
+          git diff --cached --quiet || (git commit -m "헥사 스킬 레벨별 수치: ${{ github.event.inputs.job }}" && git push)
